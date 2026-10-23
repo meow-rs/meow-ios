@@ -20,6 +20,9 @@ final class AppModel {
     let utilityLogs: UtilityLogsStore
     /// Configs relayed from iCloud Drive via CloudKit; the Apple TV reads it.
     let iCloudRelayStore: ICloudRelayStore
+    #if os(macOS)
+        let utilityTrafficChart = MacTrafficChartStore()
+    #endif
     #if os(iOS)
         /// Mirrors `iCloud Drive › meow` into CloudKit for the Apple TV.
         let iCloudRelayUploader: ICloudRelayUploader
@@ -73,6 +76,15 @@ final class AppModel {
             appIconStore = AppIconStore()
             metricKitReporter = MetricKitReporter()
         #endif
+        #if os(macOS)
+            // The extension runs as root and the bridge pulls its snapshot by
+            // polling; nudge the accumulator on each mirrored snapshot so the
+            // day's buckets follow. A repeated snapshot credits nothing.
+            ipcBridge.onTrafficDidUpdate = { [utilityTrafficChart, dailyTrafficAccumulator] snapshot in
+                utilityTrafficChart.ingest(snapshot)
+                dailyTrafficAccumulator.ingestCurrent()
+            }
+        #endif
     }
 
     func bootstrap() async {
@@ -125,6 +137,11 @@ final class AppModel {
     /// User can re-pick if they want; stale entries are otherwise harmless.
     private func replaySelectedProxies() async {
         defer { replayGeneration &+= 1 }
+        #if os(macOS)
+            // Mirror the credentials the extension minted for this start
+            // before reading them below; the mirror otherwise trails by a poll.
+            await ipcBridge.refreshFromExtension()
+        #endif
         let api = meowAPI
         // Retarget the client at the credentials the extension minted while
         // bringing the tunnel up. On a fresh install the credential file was
