@@ -6,6 +6,7 @@ enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
     case configs
     case proxyGroups
     case connections
+    case capture
     case rules
     case providers
     case traffic
@@ -22,6 +23,7 @@ enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
         case .configs: "Configs"
         case .proxyGroups: "Proxy Groups"
         case .connections: "Connections"
+        case .capture: "HTTP Capture"
         case .rules: "Rules"
         case .providers: "Providers"
         case .traffic: "Traffic"
@@ -36,6 +38,7 @@ enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
         case .configs: "doc.text"
         case .proxyGroups: "square.stack.3d.up"
         case .connections: "arrow.left.arrow.right"
+        case .capture: "doc.text.magnifyingglass"
         case .rules: "arrow.triangle.branch"
         case .providers: "tray.2"
         case .traffic: "chart.xyaxis.line"
@@ -99,6 +102,7 @@ struct MacRootView: View {
         case .configs: ConfigsPage()
         case .proxyGroups: ProxyGroupsPage()
         case .connections: ConnectionsPage()
+        case .capture: HTTPCapturePage()
         case .rules: RulesPage()
         case .providers: ProvidersPage()
         case .traffic: TrafficPage()
@@ -137,6 +141,7 @@ private struct MacSidebar: View {
             }
             Section("Engine") {
                 row(.connections, count: controller.isConnected ? controller.engine.connections.count : nil)
+                row(.capture)
                 row(.rules, count: controller.engine.rulesCount)
                 row(.providers, count: controller.engine.providersCount)
             }

@@ -14,7 +14,9 @@
 		073167323984AD05388EF90B /* ProfileUpdateInterval.swift in Sources */ = {isa = PBXBuildFile; fileRef = 417CD9C1BB10EF0535977790 /* ProfileUpdateInterval.swift */; };
 		0784F0245333B91BE515A7F1 /* EngineOverviewSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3521886886FB3552D3753B1B /* EngineOverviewSection.swift */; };
 		07BE855FF6DC83A07129C654 /* SubscriptionDeepLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = D17FF5C7044F3F3FF3153128 /* SubscriptionDeepLink.swift */; };
+		0805D8AE6E5E0E6B031197C0 /* MeowAPITypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A693FE7115671D717A87F1DB /* MeowAPITypes.swift */; };
 		08501362516FC991AE70B3EF /* DiagnosticsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA20D7D98E7BC4663E289174 /* DiagnosticsViewController.swift */; };
+		08C4AD3928AB0966A6024778 /* JavaScriptCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E65D4745BF1A2335D786670 /* JavaScriptCore.framework */; };
 		08D06C68A99C92A30D1D3E46 /* ShadowsocksURIParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48800BB67F7CB5E42F942A83 /* ShadowsocksURIParser.swift */; };
 		08E3A9B66D5881AF7F22A799 /* ShadowsocksURIEncoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03081064CD4E37ACB92EA355 /* ShadowsocksURIEncoderTests.swift */; };
 		09814750D640C37B5561D297 /* MWGeoAssets.m in Sources */ = {isa = PBXBuildFile; fileRef = C048D09CC32DB38EF7040A01 /* MWGeoAssets.m */; };
@@ -24,6 +26,7 @@
 		0B13BCBE3F3A575D7E213399 /* TunnelLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB11E2BC5612E27CCE83B0DC /* TunnelLifecycleTests.swift */; };
 		0B70FE821ABB74C4198DD37A /* TrafficDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A2C7D335076D44E5CCA1363 /* TrafficDetailsView.swift */; };
 		0BDA436570A2C655E8210F0C /* TunnelSettingsLANExclusionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 703008DEDF15E37B8C951A9A /* TunnelSettingsLANExclusionTests.swift */; };
+		0CCCA9607C71CB09D99D25AD /* HTTPCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 996A724B237E3072F4A7F3E3 /* HTTPCaptureTests.swift */; };
 		0D662179D69D27679CFC9030 /* TrafficPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29D1C203D8867913DBB8D844 /* TrafficPage.swift */; };
 		0D7669C4305C607B8C449A54 /* GeoAssetStagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D8C1AC6AD4590D6827E6188 /* GeoAssetStagerTests.swift */; };
 		0F1539BAA354ECB4CD8CA9D4 /* GeoLite2-ASN.mmdb in Resources */ = {isa = PBXBuildFile; fileRef = 1509E80EF5E3A28E045FE8C9 /* GeoLite2-ASN.mmdb */; };
@@ -96,6 +99,7 @@
 		3BAE21D06E5B9935E58FDF1B /* MeowAPITypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A693FE7115671D717A87F1DB /* MeowAPITypes.swift */; };
 		3BDE9CF191C04836EB30FBF5 /* MWTunnelEngine.m in Sources */ = {isa = PBXBuildFile; fileRef = 620106BFB5E8593748590EBA /* MWTunnelEngine.m */; };
 		3EC876FB190AE2D945453C4F /* LockScreenViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4CCD7DF28AF9F39A8E225D3 /* LockScreenViews.swift */; };
+		3F4031A0AFE6058A2BC6B9D8 /* MeowAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E114A82C37433E90AFEAD0E /* MeowAPI.swift */; };
 		3FAE83DC16BC5B29F06CE356 /* UtilitySessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B3F7EB51045141F84569793 /* UtilitySessionStore.swift */; };
 		406FC7FF08F71CE4367502F6 /* ProfileAutoUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAA371ACBA09537B82B6ED70 /* ProfileAutoUpdater.swift */; };
 		409C212B8D8358E7C5128CCF /* ShadowsocksURIParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48800BB67F7CB5E42F942A83 /* ShadowsocksURIParser.swift */; };
@@ -114,6 +118,7 @@
 		478984A879E2B44990BF3A87 /* MeowModels in Frameworks */ = {isa = PBXBuildFile; productRef = 08F8D6F37F44DDC126510FF4 /* MeowModels */; };
 		4919E967A63FE326C9E5E4DC /* MeowWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A488B1A073BD3CD547E2B5A3 /* MeowWidgetsBundle.swift */; };
 		4961342B81B0C4F2582CF734 /* MeowIPC in Frameworks */ = {isa = PBXBuildFile; productRef = 4DE1C858072A91DD4F29685F /* MeowIPC */; };
+		4965ED3AFE94E244D1C7D185 /* MeowCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B807F37D85605FF0AD1427F5 /* MeowCore.xcframework */; };
 		49DF75906671CC1725B8FBB2 /* ErrorBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D7D7768D31382CD90DFEBA6 /* ErrorBanner.swift */; };
 		4A6D4B20B4094E334F26892F /* TunBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC654683AAE620AA9C1DCEBF /* TunBridgeTests.swift */; };
 		4AA6962C1E27D4C2FAE5CC8F /* ConnectionDetailModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C3B265AC29D06237F585BA /* ConnectionDetailModel.swift */; };
@@ -125,6 +130,7 @@
 		4F396A44EF40DD59F1A79D3B /* ShadowsocksConfigBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2286E52FC6D973728DE5D1A8 /* ShadowsocksConfigBuilderTests.swift */; };
 		4F4948663AC1DCEC3A8FE5BB /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8D5CF6C1DB2C326705BE75B5 /* SystemConfiguration.framework */; };
 		4FA4B874C2089120E3B91504 /* EditSubscriptionInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4C1675A44D35EFDB2265818 /* EditSubscriptionInfoSheet.swift */; };
+		4FD3236823F0D32D75E06D5A /* MeowModels in Frameworks */ = {isa = PBXBuildFile; productRef = E6587CA599D9CDF6C4BFC92D /* MeowModels */; };
 		4FF1E4C061CE8323A6C981D1 /* AppIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5CB86E1C2F1E528D2A14F58 /* AppIcon.swift */; };
 		504C092A82FD9A438C3432FA /* TunnelEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEDFCDB10E8D38E7F2F3291D /* TunnelEntry.swift */; };
 		506A616B042B96EAE4E2437A /* LogsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F1D51E30599EDB660C45BC /* LogsPage.swift */; };
@@ -174,6 +180,7 @@
 		680C4EDF0525403D50D059E6 /* geosite.mrs in Resources */ = {isa = PBXBuildFile; fileRef = F58373225092C298E65BB090 /* geosite.mrs */; };
 		684752187B329EEE17E6EA1C /* MWAppGroup.m in Sources */ = {isa = PBXBuildFile; fileRef = E605B002F990CE95032AA3A8 /* MWAppGroup.m */; };
 		6A844E6BF259DEC60C66D7D9 /* clash_minimal.yaml in Resources */ = {isa = PBXBuildFile; fileRef = 47CD1F1E7DD00599AF2A5238 /* clash_minimal.yaml */; };
+		6AB37AF62421055D2B06658F /* MeowIPC in Frameworks */ = {isa = PBXBuildFile; productRef = AA28563FFEBED7EF2384B0AE /* MeowIPC */; };
 		6B0DF5A2AE19A487CF96747E /* ProxyDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222E7FCD449BA44A5D405A41 /* ProxyDetailView.swift */; };
 		6C389E61C0E0EE2B66316EF5 /* MeowCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B807F37D85605FF0AD1427F5 /* MeowCore.xcframework */; };
 		6E6C228991125641DCC0C8F3 /* ICloudRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCE2AC85C91B47EDF654C19D /* ICloudRelay.swift */; };
@@ -182,6 +189,7 @@
 		70214E5E6BF6C8613173DC58 /* MWAppGroup.m in Sources */ = {isa = PBXBuildFile; fileRef = E605B002F990CE95032AA3A8 /* MWAppGroup.m */; };
 		715F05C6C0596D3B99A6E069 /* AdaptiveLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578ACB1DC845DCE5788F9E60 /* AdaptiveLayout.swift */; };
 		723656CB0021E6DC5D7957EA /* MWPreferences.m in Sources */ = {isa = PBXBuildFile; fileRef = 468AB5369E33BCD92920CF52 /* MWPreferences.m */; };
+		724036C704575093ECF65844 /* JavaScriptCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E65D4745BF1A2335D786670 /* JavaScriptCore.framework */; };
 		724ED05ADD7A8F72ACF661AF /* clash_malformed.yaml in Resources */ = {isa = PBXBuildFile; fileRef = 9943546218B2F23235F1CCAD /* clash_malformed.yaml */; };
 		74FE3E67A25CF1CE3E141EE2 /* EmojiGroupSelectNodeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD9FC97CA0606C12439B0684 /* EmojiGroupSelectNodeTests.swift */; };
 		7770F0EA76C4181C58C020EC /* AppShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D936CF5D2CCA1B2D180C2D6 /* AppShellTests.swift */; };
@@ -296,6 +304,8 @@
 		BD63A30369E4FA5AB8F35F3D /* RulesYAMLEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06D2AA0F7CC09650CF8263EF /* RulesYAMLEditor.swift */; };
 		BD6AED15527913757A1F8B78 /* MetricKitReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C0C728420637134DE22109 /* MetricKitReporter.swift */; };
 		BDAF6712CB1CE6450ADF54A0 /* ProxyDetailFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A71F9DFC3BE593B3266C796 /* ProxyDetailFlowTests.swift */; };
+		BE984D7D8F627EA4C1B94F6F /* MeowAPI+Mock.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9D147EADA278504AB1CDFA6 /* MeowAPI+Mock.swift */; };
+		BF235E97DDC2DEFDFECDC7D9 /* capture-origin.mjs in Resources */ = {isa = PBXBuildFile; fileRef = 3B8D88AC467CEB7215C74E21 /* capture-origin.mjs */; };
 		BF51F454D3962B1A60178844 /* ProxyGroupsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9EFA7269888CE989883A81B /* ProxyGroupsPage.swift */; };
 		BFE14D587EFAA1BC4CDDFD7E /* ICloudDriveExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7957678F8E4A3C18D3F2C5A /* ICloudDriveExporter.swift */; };
 		C05561AA0530BFF897CDEB8F /* MeowAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E114A82C37433E90AFEAD0E /* MeowAPI.swift */; };
@@ -312,6 +322,7 @@
 		C727B12BEE1847CD99657A54 /* LogbookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6126A42E63B24D85EB8FEAB4 /* LogbookTests.swift */; };
 		C763840536FA7A96EA5118BF /* ProxyGroupModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A820C8680856C83B4C8EF7F /* ProxyGroupModel.swift */; };
 		C7B7EACD6297D7AA66065602 /* RulesYAMLEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2BB9ECB4E5C46D70B0CE6B2 /* RulesYAMLEditorTests.swift */; };
+		C996DCD130A000AD6255739A /* HTTPCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 969ACBC10CFE1E882ED2B394 /* HTTPCapture.swift */; };
 		CA2E2A6FB985DA47F5F821CF /* MWDiagnosticsRunner.m in Sources */ = {isa = PBXBuildFile; fileRef = 1CCF322677C8A124E9D9107D /* MWDiagnosticsRunner.m */; };
 		CADE5E260230B0FEB1F6786C /* MWTunnelSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = E8B56935362D1576450CB4A3 /* MWTunnelSettings.m */; };
 		CAE57A3402D741EE4EEA541B /* MWPreferences.m in Sources */ = {isa = PBXBuildFile; fileRef = 468AB5369E33BCD92920CF52 /* MWPreferences.m */; };
@@ -321,7 +332,9 @@
 		CEA4B7BB72902846F73D7F30 /* ICloudRelayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0151FEE700CDDCB95FD99AA4 /* ICloudRelayStore.swift */; };
 		CEC46F37FD01E8071D6C44D7 /* MWPacketWriter.m in Sources */ = {isa = PBXBuildFile; fileRef = 1C50CF82F4373D42432869C5 /* MWPacketWriter.m */; };
 		CF37C3706513F515FED5B6FC /* SettingsScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BD1BBDA36A305FAAF4B003E /* SettingsScreenTests.swift */; };
+		CF5E5B82BF259BE626CCFADF /* CaptureTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24218B8BE2AE4C702EF242F0 /* CaptureTable.swift */; };
 		CFA0ED3AFECC00A58F0C9F3A /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8D5CF6C1DB2C326705BE75B5 /* SystemConfiguration.framework */; };
+		D04181B0A5692CAB53100D72 /* HTTPCapturePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3FED7C2A0B5C1277E304DC8 /* HTTPCapturePage.swift */; };
 		D0918A7D5C1B3C007EADE22E /* MeowIPC in Frameworks */ = {isa = PBXBuildFile; productRef = 027ADE8989FBD1E3F91B7209 /* MeowIPC */; };
 		D09A565179DB1D6C03527E69 /* AddShadowsocksSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B827CA25C7C1502C8AB3535 /* AddShadowsocksSheet.swift */; };
 		D275D8A0C9F8D010199C5425 /* ICloudDriveExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7957678F8E4A3C18D3F2C5A /* ICloudDriveExporter.swift */; };
@@ -329,6 +342,7 @@
 		D3105503E3C203986F81B1FD /* VpnManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 930ED8C12FBC2859BCDC56E4 /* VpnManager.swift */; };
 		D32E939765B34245B54ABB92 /* MeowModels in Frameworks */ = {isa = PBXBuildFile; productRef = A9AA5AC2063E6D217A5C90F5 /* MeowModels */; };
 		D3CC6909FAE8CB0D42BD52FF /* IPGeoLookupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 996EDFFB4B4DE23FA668F3E2 /* IPGeoLookupTests.swift */; };
+		D3EBF29F1473B29AF5613DDA /* JavaScriptCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E65D4745BF1A2335D786670 /* JavaScriptCore.framework */; };
 		D49CAAAAB4878A24C8A7D52B /* ShadowsocksQRScannerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1871555B4BB947666ABD54B /* ShadowsocksQRScannerSheet.swift */; };
 		D53B3DCF9D5B343965252CC6 /* StatisticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FC04D11CB8A94FEDF520CFD /* StatisticsTests.swift */; };
 		D54E5E996E730BB25C489DC8 /* ProfileUpdateInterval.swift in Sources */ = {isa = PBXBuildFile; fileRef = 417CD9C1BB10EF0535977790 /* ProfileUpdateInterval.swift */; };
@@ -342,6 +356,7 @@
 		D94E6C83D6497117D1E7D35C /* DeepLinkConfirmationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B201C0CCEE8F418C1AA9E387 /* DeepLinkConfirmationSheet.swift */; };
 		D95EF7A2FB411B4088E3255C /* URLValidationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFAA1935B322CD5DD66E23F0 /* URLValidationTests.swift */; };
 		DC1D5D2FD5AFDC3D1D3F2602 /* TrafficScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC73D84B5978335B9C07A8A /* TrafficScreenTests.swift */; };
+		DC95D87FBAFCB4BB9CA606FC /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8D5CF6C1DB2C326705BE75B5 /* SystemConfiguration.framework */; };
 		DCBE09DB123646020B100C36 /* MWIPCListener.m in Sources */ = {isa = PBXBuildFile; fileRef = 329B260F122D91D5DDB24C44 /* MWIPCListener.m */; };
 		DCC6938C0A43984B033BCD68 /* AppIPCBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C69499C9815F48EC9AB924E /* AppIPCBridge.swift */; };
 		DDBD4AFBB8976F5983ABC89E /* WidgetReloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B8F525EC80EC48DC803B97 /* WidgetReloader.swift */; };
@@ -372,6 +387,7 @@
 		F29284A5EE821CC192BE2993 /* AddShadowsocksFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A3FCA37BA819ACC0A9D0EB /* AddShadowsocksFlowTests.swift */; };
 		F3F6C8C58BB119BAA42C632B /* ChinaDirectKeywordsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C840E453765151986763DE2B /* ChinaDirectKeywordsTests.swift */; };
 		F41DE7F3D81ADA27131C76CC /* ShadowsocksURIEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF63D9219A475F002F2734 /* ShadowsocksURIEncoder.swift */; };
+		F4290ECD8C0CF656EAC72CC3 /* HTTPCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 969ACBC10CFE1E882ED2B394 /* HTTPCapture.swift */; };
 		F453433A7CD958D28F7693DA /* ConnectionsScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E90E01A4CE68C4F872A40B /* ConnectionsScreenTests.swift */; };
 		F6B8048A4883648C9B1728B8 /* ExitIPLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEDC7980F1F38F5A65888E7C /* ExitIPLookup.swift */; };
 		F6CCA73DD94EE6C11D06BD21 /* Yams in Frameworks */ = {isa = PBXBuildFile; productRef = FFF9FD70ABBBD933E7D1FDF1 /* Yams */; };
@@ -516,6 +532,7 @@
 		222E7FCD449BA44A5D405A41 /* ProxyDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyDetailView.swift; sourceTree = "<group>"; };
 		2286E52FC6D973728DE5D1A8 /* ShadowsocksConfigBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShadowsocksConfigBuilderTests.swift; sourceTree = "<group>"; };
 		23AFD82860DFACC170C5DE30 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/Localizable.strings; sourceTree = "<group>"; };
+		24218B8BE2AE4C702EF242F0 /* CaptureTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureTable.swift; sourceTree = "<group>"; };
 		24AB2D298F7A38F31686BF15 /* VpnManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VpnManagerTests.swift; sourceTree = "<group>"; };
 		24F2E3A9014A186B34D8A465 /* MWDarwinBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MWDarwinBridge.m; sourceTree = "<group>"; };
 		25242F15DCC48F0C6C9BAD2C /* RenameSubscriptionFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenameSubscriptionFlowTests.swift; sourceTree = "<group>"; };
@@ -539,6 +556,7 @@
 		3A71F9DFC3BE593B3266C796 /* ProxyDetailFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyDetailFlowTests.swift; sourceTree = "<group>"; };
 		3B0CE1B314060B8B82956086 /* ProvidersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvidersView.swift; sourceTree = "<group>"; };
 		3B1E9C4360B99CC50183F32A /* SubscriptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionsView.swift; sourceTree = "<group>"; };
+		3B8D88AC467CEB7215C74E21 /* capture-origin.mjs */ = {isa = PBXFileReference; path = "capture-origin.mjs"; sourceTree = "<group>"; };
 		3BA2BC08659A01899A4DB2CC /* YamlEditorFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YamlEditorFlowTests.swift; sourceTree = "<group>"; };
 		3D1746752AC889A678F94A02 /* MeowAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeowAPITests.swift; sourceTree = "<group>"; };
 		40EEE34003CA284E6D9754E0 /* AppModelContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelContainer.swift; sourceTree = "<group>"; };
@@ -591,9 +609,11 @@
 		6CE4F6B0BF249C2EC050F198 /* MacSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSettingsView.swift; sourceTree = "<group>"; };
 		6D06890F557F4ADB3A4369A3 /* MWMetricKitSubscriber.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MWMetricKitSubscriber.h; sourceTree = "<group>"; };
 		6E01FEA2CE383A66686EDD16 /* v2rayn_ss_pair.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = v2rayn_ss_pair.txt; sourceTree = "<group>"; };
+		6E65D4745BF1A2335D786670 /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		6E7EBA34C633102E98896C8C /* ConnectionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionDetailView.swift; sourceTree = "<group>"; };
 		6FC04D11CB8A94FEDF520CFD /* StatisticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsTests.swift; sourceTree = "<group>"; };
 		703008DEDF15E37B8C951A9A /* TunnelSettingsLANExclusionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelSettingsLANExclusionTests.swift; sourceTree = "<group>"; };
+		7109239748AE2074054BB2FB /* MeowMacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MeowMacTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		711184DB8878CD1F212CEEA3 /* DnsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DnsView.swift; sourceTree = "<group>"; };
 		71BE3D9399BC1E55942D961E /* PacketTunnelMac.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = PacketTunnelMac.systemextension; sourceTree = BUILT_PRODUCTS_DIR; };
 		71FF15AE48B5E9FFE60B4051 /* PacketTunnelProvider.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PacketTunnelProvider.m; sourceTree = "<group>"; };
@@ -626,10 +646,12 @@
 		930ED8C12FBC2859BCDC56E4 /* VpnManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VpnManager.swift; sourceTree = "<group>"; };
 		95ED6738B8D0DD9E870D4287 /* TrafficLedgerModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficLedgerModelTests.swift; sourceTree = "<group>"; };
 		9603159A79AE186FD84C6A74 /* MeowMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeowMacApp.swift; sourceTree = "<group>"; };
+		969ACBC10CFE1E882ED2B394 /* HTTPCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPCapture.swift; sourceTree = "<group>"; };
 		96C17BFA27961699C5972813 /* MacController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacController.swift; sourceTree = "<group>"; };
 		992E16ADDEBA2F4304D4E797 /* EditableRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditableRule.swift; sourceTree = "<group>"; };
 		9943546218B2F23235F1CCAD /* clash_malformed.yaml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = clash_malformed.yaml; sourceTree = "<group>"; };
 		9947C821C35716297174EFA9 /* CrashReportsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashReportsView.swift; sourceTree = "<group>"; };
+		996A724B237E3072F4A7F3E3 /* HTTPCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPCaptureTests.swift; sourceTree = "<group>"; };
 		996EDFFB4B4DE23FA668F3E2 /* IPGeoLookupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPGeoLookupTests.swift; sourceTree = "<group>"; };
 		9A2C7D335076D44E5CCA1363 /* TrafficDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficDetailsView.swift; sourceTree = "<group>"; };
 		9C5369F7A0022B20FF1321D5 /* SubscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionService.swift; sourceTree = "<group>"; };
@@ -643,6 +665,7 @@
 		A25A3F873FAAA2334188818B /* DailyTraffic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyTraffic.swift; sourceTree = "<group>"; };
 		A2E8157E43AE62A3A59DDD5C /* DnsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DnsTests.swift; sourceTree = "<group>"; };
 		A334F7E979C932BF028285B7 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = ru; path = ru.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
+		A3FED7C2A0B5C1277E304DC8 /* HTTPCapturePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPCapturePage.swift; sourceTree = "<group>"; };
 		A43280DA576025F244CD1432 /* SubscriptionServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionServiceTests.swift; sourceTree = "<group>"; };
 		A488B1A073BD3CD547E2B5A3 /* MeowWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeowWidgetsBundle.swift; sourceTree = "<group>"; };
 		A58DE76A35A4F9B0E9BAE069 /* MeowConfigValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeowConfigValidator.swift; sourceTree = "<group>"; };
@@ -783,6 +806,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D3EBF29F1473B29AF5613DDA /* JavaScriptCore.framework in Frameworks */,
 				581164E06B92FDB3658A66BE /* MeowModels in Frameworks */,
 				21A44C2EDFBA1907E615E697 /* MeowIPC in Frameworks */,
 				F6CCA73DD94EE6C11D06BD21 /* Yams in Frameworks */,
@@ -795,6 +819,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				724036C704575093ECF65844 /* JavaScriptCore.framework in Frameworks */,
 				E7E0D8C7EE49A4BBA16CE141 /* MeowCore.xcframework in Frameworks */,
 				EDA46821D1233E337C073063 /* SystemConfiguration.framework in Frameworks */,
 			);
@@ -819,6 +844,18 @@
 				14F8BA99A57DE29B0A44BA04 /* Yams in Frameworks */,
 				6C389E61C0E0EE2B66316EF5 /* MeowCore.xcframework in Frameworks */,
 				4F4948663AC1DCEC3A8FE5BB /* SystemConfiguration.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		944E13B1C0AA51303E071243 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4FD3236823F0D32D75E06D5A /* MeowModels in Frameworks */,
+				6AB37AF62421055D2B06658F /* MeowIPC in Frameworks */,
+				4965ED3AFE94E244D1C7D185 /* MeowCore.xcframework in Frameworks */,
+				08C4AD3928AB0966A6024778 /* JavaScriptCore.framework in Frameworks */,
+				DC95D87FBAFCB4BB9CA606FC /* SystemConfiguration.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -855,6 +892,7 @@
 		0CBAC7FB5688BDD03A8BB98B /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				969ACBC10CFE1E882ED2B394 /* HTTPCapture.swift */,
 				96C17BFA27961699C5972813 /* MacController.swift */,
 				9F713A78AFAAD37393FF5836 /* MacTrafficChartStore.swift */,
 				9ECE5F6C2E5D8B2C171AC6DF /* SystemExtensionInstaller.swift */,
@@ -901,6 +939,7 @@
 		2C2F4D4B600D1AFBFB751502 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				6E65D4745BF1A2335D786670 /* JavaScriptCore.framework */,
 				B807F37D85605FF0AD1427F5 /* MeowCore.xcframework */,
 				8D5CF6C1DB2C326705BE75B5 /* SystemConfiguration.framework */,
 			);
@@ -911,6 +950,7 @@
 			isa = PBXGroup;
 			children = (
 				66032506783030D4F6E10128 /* Sources */,
+				961A488C9659BE0D62DF99F5 /* Tests */,
 				4499C94BAECA2E339608C458 /* Assets.xcassets */,
 			);
 			path = AppMac;
@@ -1200,6 +1240,15 @@
 			path = Services;
 			sourceTree = "<group>";
 		};
+		961A488C9659BE0D62DF99F5 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				3B8D88AC467CEB7215C74E21 /* capture-origin.mjs */,
+				996A724B237E3072F4A7F3E3 /* HTTPCaptureTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
 		979B1D8A9FB450A821A72EFF /* App */ = {
 			isa = PBXGroup;
 			children = (
@@ -1212,10 +1261,12 @@
 		97DEFF5F74290C3239B90FBC /* Pages */ = {
 			isa = PBXGroup;
 			children = (
+				24218B8BE2AE4C702EF242F0 /* CaptureTable.swift */,
 				27FCAD184534F7CCF29611CE /* ConfigSheets.swift */,
 				CF8FCBC55ADFDD124FE53932 /* ConfigsPage.swift */,
 				7FE27DBEAB6721725536F0E3 /* ConnectionsPage.swift */,
 				E120D0184DB64ECFCB3BA119 /* EnginePages.swift */,
+				A3FED7C2A0B5C1277E304DC8 /* HTTPCapturePage.swift */,
 				D3F1D51E30599EDB660C45BC /* LogsPage.swift */,
 				F9EFA7269888CE989883A81B /* ProxyGroupsPage.swift */,
 				29D1C203D8867913DBB8D844 /* TrafficPage.swift */,
@@ -1328,6 +1379,7 @@
 				11AC4A025B59DE4F83B8BB24 /* meow-macos.app */,
 				410CE24CBC64FC687A12E0DE /* meow-tvos.app */,
 				33307DC76F162EF6A99F0DDE /* MeowIntegrationTests.xctest */,
+				7109239748AE2074054BB2FB /* MeowMacTests.xctest */,
 				0F8A47B96274873533987FFA /* MeowTests.xctest */,
 				134693AAF1481D4CF2945CAD /* MeowUITests.xctest */,
 				A66281C54AAEBA997FF20386 /* MeowWidgets.appex */,
@@ -1729,6 +1781,27 @@
 			productReference = 421A985E92CD32B07F712279 /* PacketTunnelTV.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		B393E30785928F264E49F9F7 /* MeowMacTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 855E34472F5369FFF52004B7 /* Build configuration list for PBXNativeTarget "MeowMacTests" */;
+			buildPhases = (
+				92579AD192D10E62CA717517 /* Sources */,
+				355E6D8BC786E3D7FADC7307 /* Resources */,
+				944E13B1C0AA51303E071243 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MeowMacTests;
+			packageProductDependencies = (
+				E6587CA599D9CDF6C4BFC92D /* MeowModels */,
+				AA28563FFEBED7EF2384B0AE /* MeowIPC */,
+			);
+			productName = MeowMacTests;
+			productReference = 7109239748AE2074054BB2FB /* MeowMacTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		EFD8C5F6488A888B7DDF72E4 /* meow-macos */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = F5FD2C96BF28CF983428CF92 /* Build configuration list for PBXNativeTarget "meow-macos" */;
@@ -1791,6 +1864,9 @@
 					B2F9F311C2526852DA49C700 = {
 						ProvisioningStyle = Automatic;
 					};
+					B393E30785928F264E49F9F7 = {
+						ProvisioningStyle = Automatic;
+					};
 					EFD8C5F6488A888B7DDF72E4 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -1830,6 +1906,7 @@
 				B1F5A0A0C7097B9062F54E28 /* meow-tvos */,
 				B2F9F311C2526852DA49C700 /* PacketTunnelTV */,
 				EFD8C5F6488A888B7DDF72E4 /* meow-macos */,
+				B393E30785928F264E49F9F7 /* MeowMacTests */,
 				07149CD8098E2E3DB64FAAF9 /* PacketTunnelMac */,
 			);
 		};
@@ -1859,6 +1936,14 @@
 				1F65A4332745A913B8056198 /* Localizable.strings in Resources */,
 				C5DCA4FA2332D869EBD5C82B /* Localizable.stringsdict in Resources */,
 				680C4EDF0525403D50D059E6 /* geosite.mrs in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		355E6D8BC786E3D7FADC7307 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF235E97DDC2DEFDFECDC7D9 /* capture-origin.mjs in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2132,6 +2217,18 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		92579AD192D10E62CA717517 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F4290ECD8C0CF656EAC72CC3 /* HTTPCapture.swift in Sources */,
+				0CCCA9607C71CB09D99D25AD /* HTTPCaptureTests.swift in Sources */,
+				BE984D7D8F627EA4C1B94F6F /* MeowAPI+Mock.swift in Sources */,
+				3F4031A0AFE6058A2BC6B9D8 /* MeowAPI.swift in Sources */,
+				0805D8AE6E5E0E6B031197C0 /* MeowAPITypes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A2DE299C4593DF84AEE1329D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -2141,6 +2238,7 @@
 				DF4A88D11CF757B4F934D6F8 /* AppIconStore.swift in Sources */,
 				588A83E6D2594EA3095216A7 /* AppModel.swift in Sources */,
 				1061CD2C99D515E5F76E7BB7 /* AppModelContainer.swift in Sources */,
+				CF5E5B82BF259BE626CCFADF /* CaptureTable.swift in Sources */,
 				D70D7948FDA57CB402022362 /* ChinaDirectKeywords.swift in Sources */,
 				42695153C1C3FF621837C49E /* ClashConfigLinter.swift in Sources */,
 				15E95522CF626DE235FD564B /* ConfigSheets.swift in Sources */,
@@ -2153,6 +2251,8 @@
 				DDC658C20587DFA67DA9BE88 /* EnginePages.swift in Sources */,
 				82E67FEF881BCA22357A15FC /* ExitIPLookup.swift in Sources */,
 				454F83F0B835214EB3C5105E /* GeoAssetStager.swift in Sources */,
+				C996DCD130A000AD6255739A /* HTTPCapture.swift in Sources */,
+				D04181B0A5692CAB53100D72 /* HTTPCapturePage.swift in Sources */,
 				B83ADC9DD7D2EC7E09B5DF07 /* ICloudDriveExporter.swift in Sources */,
 				F1857F4617B99B29001A92DF /* ICloudRelay.swift in Sources */,
 				CEA4B7BB72902846F73D7F30 /* ICloudRelayStore.swift in Sources */,
@@ -2664,6 +2764,7 @@
 				);
 				OTHER_LDFLAGS = (
 					"-ObjC",
+					"-Wl,-unexported_symbol,__R[IN]*",
 					"-lc++",
 					"-lsqlite3",
 				);
@@ -2672,6 +2773,30 @@
 				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
 				TARGETED_DEVICE_FAMILY = 3;
 				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+		1C44413744FE9A6BB8267A68 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"MeowCore/Frameworks\"",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/MeowCore/include";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = "-lc++ -lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = com.tangzixiang.meow.MeowMacTests;
+				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = App/Sources/BridgingHeader.h;
 			};
 			name = Debug;
 		};
@@ -2702,6 +2827,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				OTHER_LDFLAGS = (
 					"-ObjC",
+					"-Wl,-unexported_symbol,__R[IN]*",
 					"-lc++",
 					"-lsqlite3",
 				);
@@ -2946,6 +3072,7 @@
 				);
 				OTHER_LDFLAGS = (
 					"-ObjC",
+					"-Wl,-unexported_symbol,__R[IN]*",
 					"-lc++",
 					"-lsqlite3",
 				);
@@ -3018,6 +3145,7 @@
 				);
 				OTHER_LDFLAGS = (
 					"-ObjC",
+					"-Wl,-unexported_symbol,__R[IN]*",
 					"-lc++",
 					"-lsqlite3",
 				);
@@ -3051,6 +3179,7 @@
 				);
 				OTHER_LDFLAGS = (
 					"-ObjC",
+					"-Wl,-unexported_symbol,__R[IN]*",
 					"-lc++",
 					"-lsqlite3",
 				);
@@ -3107,6 +3236,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				OTHER_LDFLAGS = (
 					"-ObjC",
+					"-Wl,-unexported_symbol,__R[IN]*",
 					"-lc++",
 					"-lsqlite3",
 				);
@@ -3219,6 +3349,30 @@
 			};
 			name = Release;
 		};
+		F6A66BD5FE95C5D70955FDF8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"MeowCore/Frameworks\"",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/MeowCore/include";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = "-lc++ -lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = com.tangzixiang.meow.MeowMacTests;
+				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = App/Sources/BridgingHeader.h;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -3281,6 +3435,15 @@
 			buildConfigurations = (
 				00110590AD1995EB246C1487 /* Debug */,
 				0F46FDE5C6A0D957B04E26B3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		855E34472F5369FFF52004B7 /* Build configuration list for PBXNativeTarget "MeowMacTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1C44413744FE9A6BB8267A68 /* Debug */,
+				F6A66BD5FE95C5D70955FDF8 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -3396,11 +3559,19 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = MeowModels;
 		};
+		AA28563FFEBED7EF2384B0AE /* MeowIPC */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MeowIPC;
+		};
 		BE92B6925662A398B4A18E9C /* MeowIPC */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MeowIPC;
 		};
 		DE2BFC92947DFA842E612CB7 /* MeowModels */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MeowModels;
+		};
+		E6587CA599D9CDF6C4BFC92D /* MeowModels */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MeowModels;
 		};

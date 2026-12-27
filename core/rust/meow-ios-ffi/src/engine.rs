@@ -23,7 +23,7 @@ use meow_config::proxy_provider_refresh::ProxyProviderRefreshSupervisor;
 use meow_config::raw::RawConfig;
 use meow_config::rule_provider::RuleProvider;
 use meow_config::rule_provider_refresh::RefreshSupervisor;
-use meow_config::{load_config, load_config_from_str, Config, RebuildResult};
+use meow_config::{load_config, Config, RebuildResult};
 use meow_dns::DnsServer;
 use meow_listener::{MixedListener, SnifferRuntime};
 use meow_proxy::dialer::ProxyRegistry;
@@ -103,7 +103,13 @@ fn slot() -> &'static Mutex<Option<EngineState>> {
 fn prepare_ios_config(yaml: &str) -> Result<String> {
     let mut doc: serde_yaml::Value = serde_yaml::from_str(yaml).context("parsing config YAML")?;
     if let serde_yaml::Value::Mapping(m) = &mut doc {
-        for key in ["port", "socks-port", "tproxy-port", "listeners"] {
+        for key in [
+            "port",
+            "socks-port",
+            "tproxy-port",
+            "redir-port",
+            "listeners",
+        ] {
             m.remove(serde_yaml::Value::String(key.to_string()));
         }
         // Bound the built-in DIRECT adapter's `TcpStream::connect`. iOS
@@ -275,7 +281,7 @@ fn raw_mode(raw: &RawConfig) -> Result<TunnelMode> {
 ///    YAML grammar + proxy/rule shape, not whether provider URLs resolve,
 ///    so dropping the section is harmless.
 ///
-/// 2. Drive `load_config_from_str` from `spawn_blocking` + `futures::executor`
+/// 2. Drive `build_config` from `spawn_blocking` + `futures::executor`
 ///    rather than directly nesting on the FFI's meow-engine runtime. The spawn_blocking
 ///    hop lifts us off any tokio worker; `futures::executor::block_on`
 ///    is a non-tokio driver and therefore does not install an
@@ -285,8 +291,19 @@ fn load_stripped_config_from_str(yaml: &str) -> Result<Config> {
     let stripped = strip_for_validation(yaml)?;
     crate::get_engine_runtime().block_on(async move {
         tokio::task::spawn_blocking(move || {
-            futures::executor::block_on(load_config_from_str(&stripped))
-                .context("load_config_from_str (validation)")
+            let raw = meow_config::parse_raw_yaml(&stripped)?;
+            // The app cannot read the system extension's CA and script files.
+            // Validate the declaration syntax here. Start and reload prepare
+            // resources and compile the policy before installing any routes.
+            #[cfg(target_os = "macos")]
+            let raw = RawConfig {
+                mitm: None,
+                module: None,
+                script: None,
+                ..raw
+            };
+            futures::executor::block_on(meow_config::build_config(raw, None))
+                .context("build_config (validation)")
         })
         .await
         .map_err(|e| anyhow::anyhow!("validator join error: {e}"))?
@@ -416,15 +433,26 @@ pub fn start(config_path: &str) -> Result<()> {
     // publishes into a registry it already holds), then publish proxies and
     // rules in one step. The route table keeps `dialer_registry` alive for
     // the inline proxies' own `dialer-proxy` chains (meow-rs #533).
-    let tunnel = Tunnel::new_with_slot(Arc::clone(&cfg.dns.resolver_slot));
+    let tunnel = Tunnel::new_with_policy(
+        Arc::clone(&cfg.dns.resolver_slot),
+        cfg.direct_policy.clone(),
+    );
+    tunnel.set_selection_backing(Arc::clone(&cfg.selection));
     tunnel.set_dialer_registry(cfg.provider_dialer_registry.clone());
+    tunnel.set_dns_outbound_cell(Arc::clone(&cfg.provider_dns_cell));
     tunnel.set_mode(cfg.general.mode);
     tunnel.set_connection_notes(cfg.general.connection_notes);
     // The profile's `tcp-idle-timeout` (off unless set): ends relays silent
     // in both directions, which tun2socks flows need since TCP keepalive
     // never reaches them.
     tunnel.set_tcp_idle_timeout(cfg.general.tcp_idle_timeout);
-    tunnel.update_routing(cfg.proxies, cfg.rules, cfg.dialer_registry);
+    tunnel.update_routing_with_https(
+        cfg.proxies,
+        cfg.rules,
+        cfg.sub_rules,
+        cfg.dialer_registry,
+        cfg.https,
+    );
 
     // Start the tunnel's background tasks — the UDP NAT sweeper, which evicts
     // sessions idle > DEFAULT_UDP_IDLE (60 s) every DEFAULT_SWEEP_INTERVAL
@@ -509,15 +537,17 @@ pub fn start(config_path: &str) -> Result<()> {
     let sniffer_runtime = Arc::new(SnifferRuntime::new(cfg.sniffer.clone()));
     let auth = cfg.auth.clone();
     for nl in &cfg.listeners.named {
-        let addr = bind_socket_addr(&nl.listen, nl.port)
-            .with_context(|| format!("listener '{}'", nl.name))?;
         match &nl.spec {
             meow_config::ListenerSpec::Mixed
             | meow_config::ListenerSpec::Http
             | meow_config::ListenerSpec::Socks5 => {
+                let addr = bind_socket_addr(&nl.listen, nl.port)
+                    .with_context(|| format!("listener '{}'", nl.name))?;
                 let listener = MixedListener::new(tunnel.clone(), addr, nl.name.clone())
                     .with_sniffer(sniffer_runtime.clone())
                     .with_auth(auth.clone())
+                    .with_lan_acl_slot(Arc::clone(&cfg.listeners.lan_acl_slot))
+                    .with_client_acl(nl.client_acl.clone())
                     .with_max_connections(nl.max_connections);
                 listener_tasks.push(crate::get_engine_runtime().spawn(async move {
                     if let Err(e) = listener.run().await {
@@ -525,17 +555,9 @@ pub fn start(config_path: &str) -> Result<()> {
                     }
                 }));
             }
-            meow_config::ListenerSpec::TProxy { .. } => {
-                // iOS deliberately does not start transparent-proxy listeners.
-            }
-            meow_config::ListenerSpec::Shadowsocks(_) => {
-                // Server-side inbound (needs `listener-shadowsocks`, which the
-                // NE does not enable); nothing to serve on iOS.
-                tracing::warn!(
-                    "listener '{}': type shadowsocks is not supported on iOS; skipping",
-                    nl.name
-                );
-            }
+            // The provider owns the TUN device. Only the mixed listener is
+            // served by the embedded engine.
+            _ => continue,
         }
     }
 
@@ -581,10 +603,12 @@ pub fn start(config_path: &str) -> Result<()> {
     let api_task = cfg.api.external_controller.map(|addr| {
         let api_server = ApiServer::new(
             tunnel.clone(),
-            addr,
+            Some(addr),
             cfg.api.secret.clone(),
+            cfg.api.cors.clone(),
             Some(config_path.to_string()),
             Arc::clone(&live.raw_config),
+            Arc::new(meow_config::DiskConfigBaseline::new()),
             log_tx,
             Arc::clone(&live.proxy_providers),
             Arc::clone(&live.rule_providers),
@@ -594,6 +618,7 @@ pub fn start(config_path: &str) -> Result<()> {
             // external_ui (0.16.0): directory for the /ui web frontend.
             // The NE serves no web UI — the iOS app is the frontend.
             None,
+            None,
             // No DNS server handle: the DNS listener task is owned by
             // `listener_tasks` (engine runtime, aborted by `stop`). The host
             // app's only config mutation is `PATCH /configs` with `mode`, never
@@ -601,6 +626,8 @@ pub fn start(config_path: &str) -> Result<()> {
             // resolver or rebind it.
             Arc::new(RwLock::new(None)),
             live.provider_dialer_registry.clone(),
+            None,
+            Arc::clone(&cfg.listeners.lan_acl_slot),
         );
         // Spawn on the dedicated API runtime, NOT the engine runtime: a burst
         // of REST calls (e.g. the host app's per-stage `/proxies` + `/configs`
@@ -729,6 +756,7 @@ pub fn reload(config_path: &str) -> Result<()> {
                 .map_err(|e| anyhow::anyhow!("{e} (strict mode)"))?;
         }
 
+        let module_cache = meow_config::surge_modules::prepare(&mut raw, Some(&cache_dir)).await?;
         let _lane = meow_api::routes::CONFIG_MUTATION.lock().await;
         let providers: HashMap<String, Arc<ProxyProvider>> = live
             .proxy_providers
@@ -737,6 +765,8 @@ pub fn reload(config_path: &str) -> Result<()> {
             .collect();
         let resolver_slot = live.tunnel.resolver_slot();
         let registry = live.provider_dialer_registry.clone();
+        let selection = live.tunnel.selection_backing();
+        let dns_cell = live.tunnel.dns_outbound_cell();
         // Blocking pool, as meow-api does: the rebuild loads rule providers
         // synchronously.
         let (raw, rebuilt) = tokio::task::spawn_blocking(move || {
@@ -746,6 +776,8 @@ pub fn reload(config_path: &str) -> Result<()> {
                 &providers,
                 Some(&cache_dir),
                 &registry,
+                &selection,
+                &dns_cell,
             );
             (raw, rebuilt)
         })
@@ -754,6 +786,8 @@ pub fn reload(config_path: &str) -> Result<()> {
         let RebuildResult {
             proxies,
             rules,
+            sub_rules,
+            https,
             dialer_registry,
             rule_providers,
             proxy_providers,
@@ -764,7 +798,11 @@ pub fn reload(config_path: &str) -> Result<()> {
         live.tunnel.set_mode(mode);
         live.tunnel.set_connection_notes(connection_notes);
         live.tunnel.set_tcp_idle_timeout(tcp_idle_timeout);
-        live.tunnel.update_routing(proxies, rules, dialer_registry);
+        live.tunnel
+            .selection_backing()
+            .commit(meow_config::resolve_profile(&raw).store_selected);
+        live.tunnel
+            .update_routing_with_https(proxies, rules, sub_rules, dialer_registry, https);
         // Commit point: the routed groups and rules already reference these
         // provider objects. Both calls also reconcile the refresh loops and
         // start any fetch a new provider owes.
@@ -784,6 +822,7 @@ pub fn reload(config_path: &str) -> Result<()> {
         let (ledger_enabled, ledger_options) = ledger_settings(raw.traffic_ledger.as_ref());
         meow_common::traffic_ledger::reconfigure(ledger_enabled, ledger_options);
         *live.raw_config.write() = raw;
+        module_cache.commit().await;
         anyhow::Ok(())
     })?;
     info!("meow-rs engine config hot-reloaded");
@@ -866,6 +905,7 @@ port: 7890
 socks-port: 7891
 mixed-port: 7892
 tproxy-port: 7895
+redir-port: 7896
 listeners:
   - name: mixed
     type: mixed
@@ -881,7 +921,13 @@ log-level: info
         let out = prepare_ios_config(yaml).expect("strip ok");
         let doc: serde_yaml::Value = serde_yaml::from_str(&out).unwrap();
         let m = doc.as_mapping().unwrap();
-        for k in ["port", "socks-port", "tproxy-port", "listeners"] {
+        for k in [
+            "port",
+            "socks-port",
+            "tproxy-port",
+            "redir-port",
+            "listeners",
+        ] {
             assert!(
                 !m.contains_key(serde_yaml::Value::String(k.into())),
                 "{k} should have been stripped",

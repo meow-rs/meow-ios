@@ -4,6 +4,10 @@ Native iOS port of the Android "meow" VPN/proxy client. Full meow-rs proxy engin
 wrapped in a SwiftUI material UI with a NetworkExtension packet
 tunnel provider.
 
+The native Apple Silicon Mac app includes on-demand HTTP Capture, host-scoped
+HTTPS inspection (MITM), header rewrites and JavaScript hooks.
+See the [macOS setup and capture guide](AppMac/README.md#http-capture).
+
 ## Install
 
 [<img src="https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" height="60">](https://apps.apple.com/us/app/meow-smart-vpn/id6778303404)

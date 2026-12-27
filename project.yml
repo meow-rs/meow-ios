@@ -247,6 +247,9 @@ targets:
           - $(SRCROOT)/MeowCore/Frameworks
         OTHER_LDFLAGS:
           - -ObjC
+          # Keep the engine's internal Rust symbols out of the export trie.
+          # strip -Sx alone retains them and exceeds the 20 MiB archive limit.
+          - "-Wl,-unexported_symbol,__R[IN]*"
           # boring-sys (via meow-transport boring-tls feature) vendors
           # BoringSSL C++ — link libc++ so std::__1 symbols resolve.
           - -lc++
@@ -467,6 +470,7 @@ targets:
           - $(SRCROOT)/MeowCore/Frameworks
         OTHER_LDFLAGS:
           - -ObjC
+          - "-Wl,-unexported_symbol,__R[IN]*"
           # boring-sys (via meow-transport boring-tls feature) vendors
           # BoringSSL C++ — link libc++ so std::__1 symbols resolve.
           - -lc++
@@ -569,6 +573,7 @@ targets:
       - target: PacketTunnelMac
         embed: true
         codeSign: true
+      - sdk: JavaScriptCore.framework
       - package: MeowShared
         product: MeowModels
       - package: MeowShared
@@ -586,6 +591,34 @@ targets:
           if [ "$CONFIGURATION" = "Release" ]; then
             /usr/bin/xcrun strip -Sx "$TARGET_BUILD_DIR/$EXECUTABLE_PATH"
           fi
+
+  # Exercise the Mac slice and REST client together without launching the
+  # app, installing the system extension or touching the user's VPN.
+  MeowMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AppMac/Tests
+      - path: AppMac/Sources/Services/HTTPCapture.swift
+      - path: App/Sources/Services/MeowAPI.swift
+      - path: App/Sources/Services/MeowAPI+Mock.swift
+      - path: App/Sources/Services/MeowAPITypes.swift
+    settings:
+      base:
+        ARCHS: arm64
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_OBJC_BRIDGING_HEADER: App/Sources/BridgingHeader.h
+        HEADER_SEARCH_PATHS: $(SRCROOT)/MeowCore/include
+        OTHER_LDFLAGS: -lc++ -lsqlite3
+    dependencies:
+      - package: MeowShared
+        product: MeowModels
+      - package: MeowShared
+        product: MeowIPC
+      - framework: MeowCore/Frameworks/MeowCore.xcframework
+        embed: false
+      - sdk: JavaScriptCore.framework
+      - sdk: SystemConfiguration.framework
 
   PacketTunnelMac:
     type: system-extension
@@ -644,12 +677,14 @@ targets:
           - $(SRCROOT)/MeowCore/Frameworks
         OTHER_LDFLAGS:
           - -ObjC
+          - "-Wl,-unexported_symbol,__R[IN]*"
           # boring-sys (via meow-transport boring-tls feature) vendors
           # BoringSSL C++ — link libc++ so std::__1 symbols resolve.
           - -lc++
           # The engine's logbook and traffic ledger use the system SQLite.
           - -lsqlite3
     dependencies:
+      - sdk: JavaScriptCore.framework
       - framework: MeowCore/Frameworks/MeowCore.xcframework
         embed: false
         optional: true
@@ -702,7 +737,12 @@ schemes:
       targets:
         meow-macos: all
         PacketTunnelMac: all
+        MeowMacTests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - MeowMacTests
     archive:
       config: Release

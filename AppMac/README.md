@@ -53,7 +53,7 @@ goes over provider messages instead (`MeowIPC/TunnelHostIPC.swift`):
   (window style), `Settings`, and the Connection menu (⇧⌘K, route mode).
 - `Window/` — the `NavigationSplitView` shell, sidebar, connect button and the
   extension-approval banners.
-- `Pages/` — Configs, Proxy Groups, Connections, Rules, Providers, Traffic,
+- `Pages/` — Configs, Proxy Groups, Connections, HTTP Capture, Rules, Providers, Traffic,
   Statistics, Logs, DNS.
 - `MenuBar/` — the status item (paw outline / filled / breathing / error
   badge, optional live rate) and the popover.
@@ -62,6 +62,69 @@ goes over provider messages instead (`MeowIPC/TunnelHostIPC.swift`):
   switching, Mac-only preferences (menu bar vs. Dock, appearance).
 - `Services/SystemExtensionInstaller.swift` — `OSSystemExtensionRequest`
   activation; the first connect asks for approval in System Settings.
+
+## HTTP Capture
+
+1. Connect the tunnel and open **Engine → HTTP Capture → New Capture**.
+2. Optionally enter an exact hostname without a port and a case-sensitive
+   URL substring. Both filters apply to the original request. Choose
+   **Headers only** to skip body previews, then click **Start Recording**.
+3. For plain HTTP, set the client's HTTP proxy to `127.0.0.1:7890` (or the
+   **Settings → Network → Mixed port** value). Plain HTTP carried as a
+   TCP stream over TUN or SOCKS5 bypasses the HTTP recorder.
+4. Select a row to inspect headers and body previews. For HTTPS, compare
+   **Request**, **Upstream Request**, **Origin Response** and **Response**
+   to see changes made by the proxy. The inspector shows the stages that
+   ran and any matching script events still in the tunnel's log.
+5. Click **Stop Recording** to freeze the session. **Save** keeps it on
+   this Mac. Open the **Current** menu to switch to a saved session.
+   **Clear** discards the current session and **Delete** removes the
+   selected saved session. **Export** writes one JSON record per line
+   to an NDJSON file, with body previews encoded as Base64.
+
+The tunnel holds one current session in memory. Starting a new one replaces
+the previous session. The extension keeps the five most recent saves in
+`meow/capture/sessions.db` under its Application Support directory. URLs,
+headers and bodies can contain private data. See [capture privacy](../PRIVACY.md#http-capture-on-macos).
+
+### HTTPS, MITM and scripts
+
+HTTPS capture requires HTTP/1.1 traffic already selected by the profile's
+MITM policy. The client must trust the signing CA. Opening the capture
+page or starting a recording leaves the profile's host list in control.
+
+The Mac sends the profile YAML to the system extension. Place referenced
+files alongside the extension's `effective-config.yaml` using relative paths.
+This directory belongs to root, typically
+`/var/root/Library/Application Support/meow/`. The extension reads the files
+when starting or reloading the profile. Keep the PKCS#12 signing identity
+and its UTF-8 passphrase file readable only by the extension's user.
+
+For example, add the following to a local test profile, substituting your
+test host. Hostnames default to port 443. Use `host:port` for other ports.
+
+```yaml
+mitm:
+  ca-p12-file: private/ca.p12
+  ca-passphrase-file: private/ca.pass
+  hostname: [api.example.org]
+module:
+  - name: Test headers
+    type: inline
+    content: |
+      [Header Rewrite]
+      http-request ^https://api\.example\.org/probe header-add X-Probe meow
+script:
+  - 'reply = type=http-response, pattern=^https://api\.example\.org/probe, script-path=reply.js, requires-body=true'
+```
+
+For a plain-text response, save the following as `reply.js` next to
+`effective-config.yaml`. The Mac runs these hooks with JavaScriptCore.
+Reload the profile and compare the origin and final response bodies.
+
+```js
+$done({ body: $response.body + " (checked)" })
+```
 
 ## Building and running
 
@@ -92,3 +155,16 @@ extension. To run the tunnel:
 
 Notarize the exported app (`xcrun notarytool submit … --wait`, then
 `xcrun stapler staple`) before handing it to anyone else.
+
+### Test capture locally
+
+After building the XCFramework and generating the project, run the Mac
+tests on Apple Silicon with Node.js, system curl and OpenSSL available.
+The test bundle starts the embedded engine with temporary certificates
+and local HTTP and HTTPS servers. It exercises the REST client, filtering,
+redaction, script reload, saving and export without activating the VPN.
+
+```sh
+xcodebuild -project meow-ios.xcodeproj -scheme meow-macos \
+  -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO test
+```
