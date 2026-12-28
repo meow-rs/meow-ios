@@ -1,6 +1,6 @@
 # Privacy Policy — meow-ios
 
-**Last updated:** 2026-11-10
+**Last updated:** 2026-12-27
 
 ## TL;DR
 
@@ -37,7 +37,25 @@ The following items are stored locally on your device and never leave it through
   `traffic-ledger: {enable: false}` in your configuration
   (`traffic-ledger: {hosts: false}` keeps policies and networks but no sites)
 
-You can delete all of this by deleting the app.
+On iOS, you can delete this local data by deleting the app.
+
+## HTTP Capture on macOS
+
+When you start a capture in the native Mac app, the system extension keeps
+matching request and response URLs, headers and optional body previews in
+memory. HTTPS inspection applies to hosts selected by your MITM profile.
+Scripts you enable can read and modify those messages and make network
+requests. The capture viewer reads recordings from the local tunnel.
+
+**Clear** removes the current recording. **Save** writes a local copy in
+the system extension's Application Support directory. The five most recent
+saves persist across disconnects. To remove one, connect, select it in
+**HTTP Capture** and click **Delete**. **Export** creates a separate file
+at the location you choose. Delete exported files in Finder.
+
+The recorder masks Authorization, Proxy-Authorization, Cookie, Set-Cookie
+and X-Api-Key header values. URLs, other headers and body previews may
+still contain sensitive data. Saved recordings and exports are plaintext.
 
 ## Network traffic
 

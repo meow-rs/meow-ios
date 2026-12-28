@@ -527,6 +527,30 @@ final class MeowAPI: @unchecked Sendable {
     }
 }
 
+#if os(macOS)
+    extension MeowAPI {
+        /// Captured data must stay out of the diagnostic HTTP response logger.
+        /// Read port and token together so reconnects cannot mix credentials.
+        func captureRequest(_ path: String, method: String = "GET", body: Data? = nil) async throws -> Data {
+            let (baseURL, secret) = credentials.snapshot
+            guard baseURL.port != 0, !secret.isEmpty else { throw URLError(.userAuthenticationRequired) }
+            var request = URLRequest(url: baseURL.appending(path: path), cachePolicy: .reloadIgnoringLocalCacheData)
+            request.timeoutInterval = 10
+            request.httpMethod = method
+            request.httpShouldHandleCookies = false
+            request.setValue("Bearer \(secret)", forHTTPHeaderField: "Authorization")
+            request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+            if let body {
+                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                request.httpBody = body
+            }
+            let (data, response) = try await session.data(for: request)
+            try throwIfHTTPError(response)
+            return data
+        }
+    }
+#endif
+
 enum MeowAPIError: Error {
     case http(status: Int)
     case malformed
