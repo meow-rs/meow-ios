@@ -164,6 +164,12 @@ extension MeowAPI {
                 vehicleType: "HTTP",
                 proxies: providerProxies,
             ),
+            "Travel": .init(
+                name: "Travel",
+                type: "Proxy",
+                vehicleType: "HTTP",
+                proxies: [proxies["Tokyo 01"]].compactMap { $0 },
+            ),
         ])
     }
 

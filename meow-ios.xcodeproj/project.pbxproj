@@ -78,6 +78,7 @@
 		4AC8ACDA899647DAB7D9536C /* ConnectionDetailModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6424EFC4123CBC9F5D9BD838 /* ConnectionDetailModel.swift */; };
 		56E7DD455F3115C4F4C83406 /* IPGeoLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9977C39CE9E973BDDFFA4DF2 /* IPGeoLookup.swift */; };
 		5CCF59229CD908063ED7F48F /* TrafficLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEB17ADE0B16E6A1E039E6E4 /* TrafficLedger.swift */; };
+		4FA83DA9F01026694E56B680 /* ProviderDisclosureFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFA3D0B4CCCFA0D710F2A381 /* ProviderDisclosureFlowTests.swift */; };
 		616833D9DCF413B034E1B6D0 /* ProxyDetailFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A085877AB93CC442DA08DA6D /* ProxyDetailFlowTests.swift */; };
 		34358821D3A262F7D08C62D9 /* MeowIPC in Frameworks */ = {isa = PBXBuildFile; productRef = 0CA41BA11AE3954D104A7AB8 /* MeowIPC */; };
 		34B4F8F808C424CBAF8E7EA9 /* MWSharedStore.m in Sources */ = {isa = PBXBuildFile; fileRef = AB83B7A37D165EF0E16A47BA /* MWSharedStore.m */; };
@@ -561,6 +562,7 @@
 		CF2336C906828FDB560633D6 /* ProfileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileTests.swift; sourceTree = "<group>"; };
 		CFAA1935B322CD5DD66E23F0 /* URLValidationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLValidationTests.swift; sourceTree = "<group>"; };
 		D00F6BDADF0FACF2ED3B0447 /* ExportQRFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportQRFlowTests.swift; sourceTree = "<group>"; };
+		EFA3D0B4CCCFA0D710F2A381 /* ProviderDisclosureFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderDisclosureFlowTests.swift; sourceTree = "<group>"; };
 		A085877AB93CC442DA08DA6D /* ProxyDetailFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyDetailFlowTests.swift; sourceTree = "<group>"; };
 		D17FF5C7044F3F3FF3153128 /* SubscriptionDeepLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionDeepLink.swift; sourceTree = "<group>"; };
 		D1A7AFDD113E049439EEE4A9 /* MeowShared */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MeowShared; path = MeowShared; sourceTree = SOURCE_ROOT; };
@@ -779,6 +781,7 @@
 				F9E7939BAEBFED08E689A80E /* ConnectionDetailFlowTests.swift */,
 				D00F6BDADF0FACF2ED3B0447 /* ExportQRFlowTests.swift */,
 				FF4477B467A83D48708C8C26 /* PawPrintFlowTests.swift */,
+				EFA3D0B4CCCFA0D710F2A381 /* ProviderDisclosureFlowTests.swift */,
 				A085877AB93CC442DA08DA6D /* ProxyDetailFlowTests.swift */,
 				25242F15DCC48F0C6C9BAD2C /* RenameSubscriptionFlowTests.swift */,
 				58087483FB3BC6CBE8C29B1D /* StatisticsFlowTests.swift */,
@@ -1784,6 +1787,7 @@
 				0AAE287B7127912BEE7EFC15 /* HomeScreenTests.swift in Sources */,
 				528DCD00B7A73F10142E0455 /* MeowApp.swift in Sources */,
 				AF6A57C4A36C87C608AA4E68 /* PawPrintFlowTests.swift in Sources */,
+				4FA83DA9F01026694E56B680 /* ProviderDisclosureFlowTests.swift in Sources */,
 				616833D9DCF413B034E1B6D0 /* ProxyDetailFlowTests.swift in Sources */,
 				DE9A4BC5630A1A55FD1880C4 /* RenameSubscriptionFlowTests.swift in Sources */,
 				CF37C3706513F515FED5B6FC /* SettingsScreenTests.swift in Sources */,

@@ -5,14 +5,17 @@ struct ProvidersView: View {
     @Environment(MeowAPI.self) private var api
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @State private var providers: [Provider] = []
+    @State private var expandedNames: Set<String> = []
     @State private var errorMessage: String?
 
     var body: some View {
         List {
             ForEach(providers, id: \.name) { provider in
                 Section {
-                    ForEach(provider.proxies ?? []) { proxy in
-                        row(for: proxy, providerSlug: provider.name.identifierSlug)
+                    if expandedNames.contains(provider.name) {
+                        ForEach(provider.proxies ?? []) { proxy in
+                            row(for: proxy, providerSlug: provider.name.identifierSlug)
+                        }
                     }
                 } header: {
                     sectionHeader(for: provider)
@@ -45,10 +48,29 @@ struct ProvidersView: View {
 
     private func sectionHeader(for provider: Provider) -> some View {
         let slug = provider.name.identifierSlug
+        let isExpanded = expandedNames.contains(provider.name)
         return HStack {
-            Text(provider.name)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("providers.section.\(slug).header")
+            Button {
+                if isExpanded {
+                    expandedNames.remove(provider.name)
+                } else {
+                    expandedNames.insert(provider.name)
+                }
+            } label: {
+                HStack {
+                    Image(systemName: isExpanded ? "chevron.down" : "chevron.forward")
+                        .accessibilityHidden(true)
+                    Text(provider.name)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(isExpanded
+                ? Text("a11y.proxyGroups.group.expanded")
+                : Text("a11y.proxyGroups.group.collapsed"))
+            .accessibilityIdentifier("providers.section.\(slug).header")
             Spacer()
             Button {
                 Task {
