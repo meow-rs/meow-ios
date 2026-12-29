@@ -2210,6 +2210,7 @@
 				);
 				OTHER_LDFLAGS = (
 					"-ObjC",
+					"-Wl,-unexported_symbol,__R*",
 					"-lc++",
 					"-lsqlite3",
 				);
@@ -2453,6 +2454,7 @@
 				);
 				OTHER_LDFLAGS = (
 					"-ObjC",
+					"-Wl,-unexported_symbol,__R*",
 					"-lc++",
 					"-lsqlite3",
 				);
@@ -2525,6 +2527,7 @@
 				);
 				OTHER_LDFLAGS = (
 					"-ObjC",
+					"-Wl,-unexported_symbol,__R*",
 					"-lc++",
 					"-lsqlite3",
 				);
@@ -2558,6 +2561,7 @@
 				);
 				OTHER_LDFLAGS = (
 					"-ObjC",
+					"-Wl,-unexported_symbol,__R*",
 					"-lc++",
 					"-lsqlite3",
 				);

@@ -52,7 +52,7 @@ rand = "0.9"
 # Connection detail IP lookups (src/ip_info.rs) read the staged GeoX
 # databases from the app process. Already in the engine's graph (meow-rules'
 # GEOIP / IP-ASN rules) with `mmap` on, so this adds no code.
-maxminddb = { version = "0.27", features = ["mmap"] }
+maxminddb = { version = "0.31", features = ["mmap"] }
 
 # Low-level
 # Cargo.lock holds libc at 0.2.189 on purpose: 0.2.190 dropped

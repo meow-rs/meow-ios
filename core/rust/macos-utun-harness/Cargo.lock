@@ -1937,20 +1937,6 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 
 [[package]]
 name = "maxminddb"
-version = "0.27.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "76371bd37ce742f8954daabd0fde7f1594ee43ac2200e20c003ba5c3d65e2192"
-dependencies = [
- "ipnetwork",
- "log",
- "memchr",
- "memmap2",
- "serde",
- "thiserror",
-]
-
-[[package]]
-name = "maxminddb"
 version = "0.31.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0673d20587e2a92e0a02e372a626ddc914955d645a0947613b8a7f39455e332b"
@@ -2095,7 +2081,7 @@ dependencies = [
  "indexmap",
  "ipnet",
  "libc",
- "maxminddb 0.31.0",
+ "maxminddb",
  "meow-common",
  "meow-dns",
  "meow-proxy",
@@ -2131,7 +2117,7 @@ dependencies = [
  "ipnet",
  "libc",
  "lru 0.18.5",
- "maxminddb 0.31.0",
+ "maxminddb",
  "meow-common",
  "meow-transport",
  "meow-trie",
@@ -2161,7 +2147,7 @@ dependencies = [
  "httparse",
  "libc",
  "log",
- "maxminddb 0.27.3",
+ "maxminddb",
  "meow-api",
  "meow-common",
  "meow-config",
@@ -2270,7 +2256,7 @@ version = "0.34.1"
 source = "git+https://github.com/meow-rs/meow-rs?tag=v0.34.1#5ace53975cb654b8d26b7359bbe7390cb2c7ef61"
 dependencies = [
  "ipnet",
- "maxminddb 0.31.0",
+ "maxminddb",
  "meow-common",
  "meow-trie",
  "regex",
