@@ -16,6 +16,7 @@ extension MeowCoreBridgeTests {
         let config = base.appending(path: "config.yaml")
         try """
         mixed-port: 57892
+        traffic-ledger: {enable: false}
         dns:
           enable: true
           listen: 127.0.0.1:57955

@@ -16,6 +16,7 @@ extension MeowCoreBridgeTests {
         let config = base.appending(path: "config.yaml")
         try """
         mixed-port: 57893
+        logbook: {enable: false}
         dns:
           enable: true
           listen: 127.0.0.1:57956

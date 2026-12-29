@@ -9,6 +9,10 @@ import Yams
 /// that lets repeated adds accumulate into one profile.
 @Suite("Shadowsocks config builder", .tags(.parsing))
 struct ShadowsocksConfigBuilderTests {
+    /// The synthetic public.example ECHConfigList from meow-proxy's SIP003 tests.
+    private static let echConfig =
+        "AEH+DQA9AQAgACAREREREREREREREREREREREREREREREREREREREREREQAEAAEAASAOcHVibGljLmV4YW1wbGUAAA=="
+
     private let echServer = ShadowsocksServer(
         name: "🇸🇬 ech-sgp",
         server: "sgp.example.com",
@@ -21,7 +25,7 @@ struct ShadowsocksConfigBuilderTests {
             .init("mode", "client"),
             .init("sni", "sgp.example.com"),
             .init("path", "/ws-abc"),
-            .init("ech_config", "QUJDRA=="),
+            .init("ech_config", Self.echConfig),
             .init("fingerprint", "chrome"),
             .init("fast_open", "true"),
         ],
@@ -53,7 +57,7 @@ struct ShadowsocksConfigBuilderTests {
         #expect(ss["plugin"] as? String == "ech-tls-tunnel")
         let opts = try #require(ss["plugin-opts"] as? [String: Any])
         #expect(opts["mode"] as? String == "client")
-        #expect(opts["ech_config"] as? String == "QUJDRA==")
+        #expect(opts["ech_config"] as? String == Self.echConfig)
         #expect(opts["fast_open"] as? Bool == true)
 
         let groups = try #require(root["proxy-groups"] as? [[String: Any]])
@@ -116,6 +120,12 @@ struct ShadowsocksConfigBuilderTests {
     func `rendered config passes engine validation`() throws {
         let yaml = try ShadowsocksConfigBuilder.render(servers: [echServer, plainServer])
         try MeowConfigValidator.validate(yaml)
+
+        // An invalid ECH node used to silently become an unavailable proxy.
+        let malformed = yaml.replacingOccurrences(of: Self.echConfig, with: "QUJDRA==")
+        #expect(throws: MeowConfigError.self) {
+            try MeowConfigValidator.validate(malformed)
+        }
     }
 
     @Test(.tags(.ffi))

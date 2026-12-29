@@ -35,6 +35,7 @@ rules:
 
 #[test]
 fn set_home_dir_wires_xdg_config_home_into_geoip_load_path() {
+    let _serial = crate::engine::ENGINE_TESTS.lock();
     let tmp = tempfile::tempdir().expect("create tmp dir");
     let meow_dir = tmp.path().join("meow");
     std::fs::create_dir_all(&meow_dir).expect("mkdir meow/");

@@ -250,12 +250,24 @@ fn raw_mode(raw: &RawConfig) -> Result<TunnelMode> {
 fn load_stripped_config_from_str(yaml: &str) -> Result<Config> {
     let stripped = strip_for_validation(yaml)?;
     crate::get_engine_runtime().block_on(async move {
-        tokio::task::spawn_blocking(move || {
+        // The editor runs in the app process. Use meow's offline check so
+        // saving a profile never depends on reaching its DNS bootstrap.
+        // The flag is process-wide and builds placeholder resolvers. Keep
+        // the extension's live pre-restart check online, and serialize with
+        // startup and reload until the candidate's global settings are gone.
+        let _lane = meow_api::routes::CONFIG_MUTATION.lock().await;
+        let previous_ua = meow_common::global_ua();
+        let previous_offline = meow_config::is_offline_validate();
+        if !is_running() {
+            meow_config::set_offline_validate(true);
+        }
+        let result = tokio::task::spawn_blocking(move || {
             futures::executor::block_on(load_config_from_str(&stripped))
-                .context("load_config_from_str (validation)")
         })
-        .await
-        .map_err(|e| anyhow::anyhow!("validator join error: {e}"))?
+        .await;
+        meow_config::set_offline_validate(previous_offline);
+        meow_common::set_global_ua(previous_ua.as_deref());
+        result.context("joining config validator")?
     })
 }
 
@@ -326,6 +338,7 @@ fn install_tracing_subscriber() {
 }
 
 pub fn start(config_path: &str) -> Result<()> {
+    let _lane = meow_api::routes::CONFIG_MUTATION.blocking_lock();
     if slot().lock().is_some() {
         return Ok(());
     }
@@ -1046,6 +1059,7 @@ log-level: info
     }
 
     fn load_yaml_in_tempdir(yaml: &str) -> anyhow::Result<meow_config::Config> {
+        let _serial = super::ENGINE_TESTS.lock();
         let dir = tempfile::tempdir().expect("tempdir");
         let f = dir.path().join("effective-config.yaml");
         std::fs::write(&f, yaml).unwrap();
@@ -1129,6 +1143,7 @@ log-level: info
 
     #[test]
     fn proxy_server_nameserver_builds_dedicated_resolver() {
+        let _serial = super::ENGINE_TESTS.lock();
         // meow-rs #420: `dns.proxy-server-nameserver` produces a dedicated
         // `proxy_resolver` that `start()` must hand to
         // `ResolverHostHook::new_with_proxy_resolver`. If this goes `None`
@@ -1156,6 +1171,7 @@ rules:
 
     #[test]
     fn no_proxy_server_nameserver_leaves_proxy_resolver_none() {
+        let _serial = super::ENGINE_TESTS.lock();
         let yaml = r#"
 mixed-port: 7890
 dns:
@@ -1208,6 +1224,7 @@ mode: rule
 
     #[test]
     fn stripped_config_loads_mixed_and_dns_listeners() {
+        let _serial = super::ENGINE_TESTS.lock();
         let yaml = r#"
 mixed-port: 23456
 allow-lan: true
@@ -1351,6 +1368,32 @@ proxies:
     }
 
     #[test]
+    fn editor_validation_checks_dns_without_querying_upstreams() {
+        let _serial = super::ENGINE_TESTS.lock();
+        let bootstrap = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        bootstrap.set_nonblocking(true).unwrap();
+        let addr = bootstrap.local_addr().unwrap();
+        let yaml = format!(
+            "global-ua: EditorOnly\ndns:\n  enable: true\n  default-nameserver: [{addr}]\n  \
+             nameserver: [https://dns.invalid/dns-query]\n"
+        );
+        let previous_ua = meow_common::global_ua();
+        super::validate(&yaml).expect("editor validation must work without a DNS server");
+        assert_eq!(
+            bootstrap.recv_from(&mut [0; 512]).unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+        assert!(!meow_config::is_offline_validate());
+        assert_eq!(meow_common::global_ua(), previous_ua);
+
+        // Even offline, a bootstrap server must be an IP literal.
+        let invalid = yaml.replace(&addr.to_string(), "tls://bootstrap.invalid");
+        assert!(super::validate(&invalid).is_err());
+        assert!(!meow_config::is_offline_validate());
+        assert_eq!(meow_common::global_ua(), previous_ua);
+    }
+
+    #[test]
     fn strip_for_validation_drops_rule_providers() {
         let yaml = r#"
 mixed-port: 7890
@@ -1381,6 +1424,7 @@ rules:
     /// success (not panic) on a YAML that previously crashed.
     #[test]
     fn validate_does_not_panic_on_rule_providers() {
+        let _serial = super::ENGINE_TESTS.lock();
         let yaml = r#"
 mixed-port: 7890
 rule-providers:
@@ -1405,6 +1449,7 @@ rules:
     #[test]
     fn ffi_validate_returns_zero_on_rule_providers() {
         use std::ffi::CString;
+        let _serial = super::ENGINE_TESTS.lock();
         let yaml = r#"
 mixed-port: 7890
 rule-providers:
@@ -1442,6 +1487,7 @@ mod config_parse_tests {
 
     #[test]
     fn fixture_parses_with_all_proxies_and_groups() {
+        let _serial = super::ENGINE_TESTS.lock();
         // Strip listener keys via the production helper (value-based) so the
         // regression test also exercises the strip path.
         let stripped = super::prepare_ios_config(FIXTURE).expect("strip ok");
@@ -1482,6 +1528,7 @@ mod config_parse_tests {
     /// Cargo.toml for the full feature inventory.
     #[test]
     fn every_compiled_protocol_parses() {
+        let _serial = super::ENGINE_TESTS.lock();
         let yaml = r#"
 proxies:
   - {name: p-ss, type: ss, server: 1.2.3.4, port: 8388, cipher: aes-256-gcm, password: pw}
@@ -1520,8 +1567,8 @@ rules:
     }
 }
 
-/// Engine startup and reload can replace either process-wide SQLite store.
-/// Serialize them with tests that install a logbook or traffic ledger.
+/// Config loads, validation, and engine lifecycles share the offline flag,
+/// user agent, home directory and SQLite stores.
 #[cfg(test)]
 pub(crate) static ENGINE_TESTS: parking_lot::Mutex<()> = parking_lot::Mutex::new(());
 
