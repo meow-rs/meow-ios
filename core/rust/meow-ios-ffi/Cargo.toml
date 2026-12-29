@@ -40,7 +40,6 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 # never blocks on logging (see project_lwip_timer_livelock).
 tracing-appender = "0.2"
 log = "0.4"
-oslog = { version = "0.2", default-features = false, features = ["logger"] }
 
 serde = { version = "1", features = ["derive"] }
 serde_yaml = "0.9"
@@ -93,11 +92,15 @@ urlencoding = "2"
 # contract: one live stack generation per process; run_tun2socks awaits
 # NetStack::core_done() at teardown to enforce it. crates.io `lwip` 0.4.0
 # has none of this.
-lwip = { package = "meow-lwip", git = "https://github.com/meow-rs/meow-rs", tag = "v0.29.0" }
+lwip = { package = "meow-lwip", git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1" }
 
 # Embedded meow-rs engine (formerly mihomo-rust, renamed upstream). Pinned
 # to a release tag normally; bump deliberately rather than tracking main.
 # Each crate is a workspace member of meow-rs/meow-rs.
+#
+# Tag v0.34.1 (5ace539), shared by the engine, lwIP and the geosite builder.
+# Start and hot reload publish sub-rules and HTTPS policy together. The
+# controller shares the listener ACL and tracks the on-disk config baseline.
 #
 # Tag v0.29.0 (de17693, 2026-11-05), back on a tag after the fa7a7d6d rev
 # pin; covers v0.27.0 → v0.29.0. engine.rs compiles unchanged against it.
@@ -317,19 +320,10 @@ lwip = { package = "meow-lwip", git = "https://github.com/meow-rs/meow-rs", tag 
 #   `engine::traffic_ledger`) and writes it out at `stop`; the extension
 #   labels the network and sets the time zone, and the app reads and
 #   clears it in its own process (`meow_traffic_*`, traffic.rs).
-meow-common = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.29.0", features = ["logbook", "traffic-ledger"] }
-# `boring-tls` activates BoringSSL-backed TLS in meow-transport so ECH
-# (RFC 9460 SVCB / HTTPS ECHConfigList) and uTLS fingerprinting work for
-# proxy outbound. Without it, any proxy entry with `ech-opts:` set is
-# rejected at `TlsLayer::new` with `TransportError::Config` and the
-# fingerprint field falls back to a stub-warn. Cost: boring-sys vendors
-# BoringSSL, adding ~several MB to the stripped extension binary —
-# watch the 50 MB NE budget after a release archive.
-#
-# `anytls` opts into the AnyTLS outbound (off by default upstream, but part
-# of the meow-app `full` release bundle). Together with the defaults this
-# matches upstream's full protocol set: ss, trojan, vless (+vision,
-# +encryption, REALITY), vmess, snell, hysteria2, anytls, ech-tls-tunnel.
+meow-common = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1", features = ["logbook", "traffic-ledger"] }
+# BoringSSL is now the only TLS backend. meow-config keeps `boring-tls`
+# as a compatibility alias. Keep the existing protocol set, including
+# the opt-in AnyTLS outbound.
 # Deliberately NOT enabled: `listener-tun` (Windows TUN inbound — iOS uses
 # the lwip tun2socks path; would drag netstack-smoltcp/tun-rs dead weight
 # into the NE binary) and `external-ui-download` (force-disabled at compile
@@ -346,11 +340,11 @@ meow-common = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.29.0", fea
 # shadowsocks-crypto ^0.8 (the pinned merge commit was on 0.7), so the AEAD
 # stack moved again; re-test Shadowsocks throughput and all three cipher
 # families on device after touching this.
-meow-config = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.29.0", features = ["boring-tls", "anytls"] }
-meow-dns = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.29.0" }
-meow-tunnel = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.29.0" }
-meow-listener = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.29.0", default-features = false, features = ["listener-mixed"] }
-meow-api = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.29.0" }
+meow-config = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1", features = ["boring-tls", "anytls"] }
+meow-dns = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1" }
+meow-tunnel = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1" }
+meow-listener = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1", default-features = false, features = ["listener-mixed"] }
+meow-api = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1" }
 # `default-features = false` leaves out one feature, `public-suffix`. The
 # protocol features all still arrive through meow-config's defaults, which
 # forward the same list (`cargo tree -e features -i meow-proxy`).
@@ -365,11 +359,14 @@ meow-api = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.29.0" }
 # labels instead of its eTLD+1, as meow's `minimal` build does: one
 # destination still always maps to one member, but every `*.co.uk` host
 # shares a member. Turn it back on once meow-rs links one lookup for both.
-meow-proxy = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.29.0", default-features = false }
+meow-proxy = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1", default-features = false }
 # The probes' `https` requests (src/probe/http.rs) go through the engine's
 # own `TlsLayer`, as its latency test does. Already built for the outbounds
-# via meow-config's `boring-tls`; listed for the direct `use`.
-meow-transport = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.29.0", default-features = false, features = ["tls"] }
+# via meow-config's default protocols. Listed for the direct `use`.
+meow-transport = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1", default-features = false, features = ["tls"] }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+oslog = { version = "0.2", default-features = false, features = ["logger"] }
 
 [build-dependencies]
 cbindgen = "0.29"
