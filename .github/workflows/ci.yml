@@ -146,10 +146,13 @@ jobs:
           cd MeowShared && swift test
       - name: Test meow-ios unit bundle
         run: |
+          # Hosted runners can have the runtime without a pre-created iPhone.
+          simulator=$(xcrun simctl create 'Meow CI' 'iPhone 16 Pro' | tail -n 1)
+          xcrun simctl bootstatus "$simulator" -b
           xcodebuild test \
             -project meow-ios.xcodeproj \
             -scheme meow-ios \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest' \
+            -destination "platform=iOS Simulator,id=$simulator" \
             -only-testing:MeowTests \
             -resultBundlePath build/unit.xcresult \
             -enableCodeCoverage YES \
@@ -181,10 +184,12 @@ jobs:
           xcodegen generate
       - name: Run UI tests
         run: |
+          simulator=$(xcrun simctl create 'Meow CI' 'iPhone 16 Pro' | tail -n 1)
+          xcrun simctl bootstatus "$simulator" -b
           xcodebuild test \
             -project meow-ios.xcodeproj \
             -scheme meow-ios \
-            -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest' \
+            -destination "platform=iOS Simulator,id=$simulator" \
             -only-testing:MeowUITests \
             -resultBundlePath build/ui.xcresult \
             | xcbeautify
