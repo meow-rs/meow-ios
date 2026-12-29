@@ -39,7 +39,7 @@ struct EngineBootTests {
     @Test
     func `second engine_start is a no-op, not an error`() throws {
         let fixture = try EngineFixture.make()
-        defer { fixture.cleanup(); meow_engine_stop() }
+        defer { meow_engine_stop(); fixture.cleanup() }
 
         meow_core_init()
         fixture.homeDir.withCString { meow_core_set_home_dir($0) }
@@ -64,7 +64,7 @@ struct EngineBootTests {
     @Test
     func `engine_start → engine_stop → engine_start releases the REST port`() throws {
         let fixture = try EngineFixture.make()
-        defer { fixture.cleanup(); meow_engine_stop() }
+        defer { meow_engine_stop(); fixture.cleanup() }
 
         meow_core_init()
         fixture.homeDir.withCString { meow_core_set_home_dir($0) }
@@ -125,9 +125,12 @@ private struct EngineFixture {
         let base = NSTemporaryDirectory() + "meow-engine-boot-\(UUID().uuidString)"
         try FileManager.default.createDirectory(atPath: base, withIntermediateDirectories: true)
         let configPath = base + "/config.yaml"
+        // The SQLite stores outlive engine_stop. Keep them out of the disposable home.
         let yaml = """
         mixed-port: 57890
         external-controller: 127.0.0.1:59090
+        logbook: {enable: false}
+        traffic-ledger: {enable: false}
         dns:
           enable: true
           listen: 127.0.0.1:57953

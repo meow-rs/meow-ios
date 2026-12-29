@@ -96,7 +96,7 @@ mod tests {
     #[test]
     fn the_app_reads_and_clears_what_the_engine_wrote() {
         // The ledger is process-wide, and an engine start installs one.
-        let _serial = crate::engine::LEDGER_TESTS.lock();
+        let _serial = crate::engine::ENGINE_TESTS.lock();
         let home = Home::new("traffic-read");
         let dir = home.path().join(traffic_ledger::DIR_NAME);
         traffic_ledger::install(&dir, crate::engine::traffic_ledger("").1).unwrap();

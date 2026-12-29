@@ -2188,6 +2188,7 @@ rules:
 
     #[test]
     fn patch_config_drops_dhcp_nameserver_and_loads_config() {
+        let _serial = crate::engine::ENGINE_TESTS.lock();
         let tmp = tempfile::tempdir().expect("temp config dir");
         let config_path = tmp.path().join("effective-config.yaml");
         let patched = patch_config(
@@ -2219,6 +2220,7 @@ rules:
 
     #[test]
     fn patched_fake_ip_mapping_survives_config_reload() {
+        let _serial = crate::engine::ENGINE_TESTS.lock();
         let tmp = tempfile::tempdir().expect("temp config dir");
         let config_path = tmp.path().join("effective-config.yaml");
         let patched = patch_config(
@@ -2453,6 +2455,7 @@ rules:
     /// construction can't quietly re-break global mode.
     #[test]
     fn global_selector_resolves_to_the_primary_group_in_the_built_registry() {
+        let _serial = crate::engine::ENGINE_TESTS.lock();
         let patched = patch_config(
             r#"
 proxies:

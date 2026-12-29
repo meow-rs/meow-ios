@@ -16,6 +16,7 @@ extension MeowCoreBridgeTests {
         let config = base.appending(path: "config.yaml")
         try """
         mixed-port: 57893
+        logbook: {enable: false}
         dns:
           enable: true
           listen: 127.0.0.1:57956
@@ -31,14 +32,10 @@ extension MeowCoreBridgeTests {
         """.write(to: config, atomically: true, encoding: .utf8)
 
         meow_core_init()
-        base.path(percentEncoded: false).withCString { meow_core_set_home_dir($0) }
         let zone = TimeZone.current
         meow_traffic_set_time_zone(Int32(zone.secondsFromGMT()), 0, 0)
         #expect(meow_engine_set_network_kind(MEOW_NETWORK_KIND_ETHERNET) == 0)
-        meow_engine_stop()
-        let rc = config.path(percentEncoded: false).withCString { meow_engine_start($0) }
-        #expect(rc == 0, "engine start failed: \(String(cString: meow_core_last_error()))")
-        meow_engine_stop()
+        await runEngine(in: base, config: config)
         #expect(meow_engine_set_network_kind(MEOW_NETWORK_KIND_NONE) == 0)
 
         let home = base.appending(path: "meow")

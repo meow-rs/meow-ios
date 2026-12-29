@@ -244,6 +244,9 @@ targets:
           - $(SRCROOT)/MeowCore/Frameworks
         OTHER_LDFLAGS:
           - -ObjC
+          # strip -Sx keeps exported names. Hide Rust v0 symbols at link time
+          # so the extension only exports the C ABI and native symbols.
+          - "-Wl,-unexported_symbol,__R*"
           # boring-sys (via meow-transport boring-tls feature) vendors
           # BoringSSL C++ — link libc++ so std::__1 symbols resolve.
           - -lc++
@@ -464,6 +467,8 @@ targets:
           - $(SRCROOT)/MeowCore/Frameworks
         OTHER_LDFLAGS:
           - -ObjC
+          # Match PacketTunnel's Rust symbol visibility.
+          - "-Wl,-unexported_symbol,__R*"
           # boring-sys (via meow-transport boring-tls feature) vendors
           # BoringSSL C++ — link libc++ so std::__1 symbols resolve.
           - -lc++

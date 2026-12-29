@@ -10,10 +10,12 @@
 use log::info;
 use std::sync::Once;
 
+#[cfg(target_vendor = "apple")]
 static INIT: Once = Once::new();
 
 /// Initialize the os_log bridge. Safe to call more than once.
 pub fn init_os_logger() {
+    #[cfg(target_vendor = "apple")]
     INIT.call_once(|| {
         // The subsystem is the extension's bundle id. Logs flow to Apple's
         // unified logging and can be viewed via `log stream` on macOS or the

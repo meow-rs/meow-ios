@@ -16,6 +16,7 @@ extension MeowCoreBridgeTests {
         let config = base.appending(path: "config.yaml")
         try """
         mixed-port: 57892
+        traffic-ledger: {enable: false}
         dns:
           enable: true
           listen: 127.0.0.1:57955
@@ -31,11 +32,7 @@ extension MeowCoreBridgeTests {
         """.write(to: config, atomically: true, encoding: .utf8)
 
         meow_core_init()
-        base.path(percentEncoded: false).withCString { meow_core_set_home_dir($0) }
-        meow_engine_stop()
-        let rc = config.path(percentEncoded: false).withCString { meow_engine_start($0) }
-        #expect(rc == 0, "engine start failed: \(String(cString: meow_core_last_error()))")
-        meow_engine_stop()
+        await runEngine(in: base, config: config)
 
         let page = try await LogbookReader.read(in: base.appending(path: "meow"))
         let kinds = page.entries.map(\.kind)
