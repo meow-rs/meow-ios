@@ -3,12 +3,17 @@ import SwiftUI
 
 @main
 struct MeowApp: App {
+    @State private var history = RequestHistory()
     @State private var appModel = AppModel()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(history)
+                .onChange(of: appModel.vpnManager.stage) { _, stage in
+                    if stage != .connected { history.disconnect() }
+                }
                 .environment(appModel)
                 .environment(appModel.vpnManager)
                 .environment(appModel.meowAPI)

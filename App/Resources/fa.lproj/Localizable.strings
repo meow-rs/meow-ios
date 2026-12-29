@@ -694,3 +694,31 @@
 "metrics.exit.illegalInstruction" = "دستورالعمل غیرمجاز";
 "metrics.exit.lockedFile" = "تعلیق با فایل قفل‌شده";
 "metrics.exit.taskAssertionTimeout" = "پایان مهلت کار پس‌زمینه";
+
+// HTTP
+"utility.nav.requests" = "درخواست‌ها";
+"http.detail" = "جزئیات درخواست";
+"http.method" = "روش";
+"http.modules" = "ماژول‌ها";
+"http.host" = "فیلتر با نام میزبان (اختیاری)";
+"http.host.error" = "یک نام میزبان مانند api.example.org بدون نویسهٔ عام وارد کنید.";
+"http.start" = "شروع ضبط";
+"http.stop" = "توقف ضبط";
+"http.capture" = "ضبط HTTP";
+"http.capture.location" = "درخواست‌های ضبط‌شده را در ابزارها ← درخواست‌ها ببینید.";
+"connections.clearClosed" = "پاک کردن بسته‌شده‌ها";
+"connections.closedAt %@" = "بسته شد %@";
+"http.clear" = "پاک کردن";
+"http.capture.hint" = "HTTP از طریق پراکسی و HTTPS از طریق MITM. تا ۳ دقیقه یا ۱۰۰ درخواست بدون ذخیرهٔ بدنه.";
+"http.capture.error" = "ضبط به‌روز نشد.";
+"http.save" = "ذخیره";
+"http.mitm.hint" = "برای همهٔ پروفایل‌های این دستگاه. ماژول‌های فعال می‌توانند میزبان‌های MITM را تغییر دهند.";
+"http.hosts" = "هر میزبان در یک خط";
+"http.hosts.error" = "نام میزبانی مثل api.example.org یا *.example.org وارد کنید.";
+"http.generate" = "ایجاد گواهی CA";
+"http.export" = "اشتراک‌گذاری گواهی CA";
+"http.trust" = "گواهی را روی این دستگاه نصب کنید و در تنظیمات › عمومی › درباره › تنظیمات اعتماد به گواهی، اعتماد را فعال کنید.";
+"http.url" = "نشانی ماژول";
+"http.url.error" = "یک نشانی جدید HTTP یا HTTPS وارد کنید.";
+"http.modules.hint" = "قوانین برای همهٔ پروفایل‌ها اعمال می‌شوند. نام میزبان و بازنویسی سرآیند به MITM نیاز دارند. اسکریپت‌ها غیرفعال‌اند.";
+"http.settings.error" = "تنظیمات اعمال نشد. گواهی و نشانی ماژول‌ها را بررسی کنید.";

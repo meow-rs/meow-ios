@@ -691,3 +691,31 @@
 "metrics.exit.illegalInstruction" = "Недопустимая инструкция";
 "metrics.exit.lockedFile" = "Приостановка с заблокированным файлом";
 "metrics.exit.taskAssertionTimeout" = "Тайм-аут фоновой задачи";
+
+// HTTP
+"utility.nav.requests" = "Запросы";
+"http.detail" = "Сведения о запросе";
+"http.method" = "Метод";
+"http.modules" = "Модули";
+"http.host" = "Фильтр по хосту (необязательно)";
+"http.host.error" = "Введите одно имя хоста без подстановочных знаков, например api.example.org.";
+"http.start" = "Начать захват";
+"http.stop" = "Остановить захват";
+"http.capture" = "Захват HTTP";
+"http.capture.location" = "Смотрите записанные запросы в разделе «Утилиты → Запросы».";
+"connections.clearClosed" = "Очистить закрытые";
+"connections.closedAt %@" = "Закрыто %@";
+"http.clear" = "Очистить";
+"http.capture.hint" = "HTTP через прокси и HTTPS через MITM. До 3 минут или 100 запросов без тела.";
+"http.capture.error" = "Не удалось обновить захват.";
+"http.save" = "Сохранить";
+"http.mitm.hint" = "Для всех профилей устройства. Активные модули могут менять список хостов MITM.";
+"http.hosts" = "По одному хосту в строке";
+"http.hosts.error" = "Укажите хост, например api.example.org или *.example.org.";
+"http.generate" = "Создать сертификат ЦС";
+"http.export" = "Поделиться сертификатом ЦС";
+"http.trust" = "Установите сертификат и включите доверие в разделе «Настройки › Основные › Об этом устройстве › Доверие сертификатам».";
+"http.url" = "URL модуля";
+"http.url.error" = "Введите новый URL HTTP или HTTPS.";
+"http.modules.hint" = "Правила действуют во всех профилях. Для хостов и замены заголовков нужен MITM. Скрипты отключены.";
+"http.settings.error" = "Не удалось применить настройки. Проверьте сертификат и URL модулей.";

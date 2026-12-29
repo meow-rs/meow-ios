@@ -22,6 +22,7 @@
 mod diagnostics;
 mod engine;
 mod file_log;
+mod http_tools;
 mod ip_info;
 mod logbook;
 mod logging;
@@ -329,6 +330,37 @@ pub unsafe extern "C" fn meow_engine_reload(config_path: *const c_char) -> c_int
             -1
         }
     }
+}
+
+/// Apply and persist device-local HTTP settings only on a successful reload.
+///
+/// # Safety
+/// Both arguments must point to NUL-terminated UTF-8 strings.
+#[no_mangle]
+pub unsafe extern "C" fn meow_engine_apply_http_settings(
+    config_path: *const c_char,
+    json: *const c_char,
+) -> c_int {
+    let (Some(path), Some(json)) = (cstr_to_str(config_path), cstr_to_str(json)) else {
+        return -1;
+    };
+    match engine::reload_with_http_settings(path, Some(json)) {
+        Ok(()) => 0,
+        Err(_) => -1,
+    }
+}
+
+/// Return only the public PEM certificate, generating a local identity if
+/// missing. Free with `meow_string_free`. NULL indicates failure.
+///
+/// # Safety
+/// `path` must point to a NUL-terminated UTF-8 private identity file path.
+#[no_mangle]
+pub unsafe extern "C" fn meow_mitm_certificate(path: *const c_char) -> *mut c_char {
+    cstr_to_str(path)
+        .and_then(|path| meow_config::surge_modules::mitm_certificate(path, true).ok())
+        .and_then(|cert| CString::new(cert["pem"].as_str()?).ok())
+        .map_or(std::ptr::null_mut(), CString::into_raw)
 }
 
 /// Validate a Clash YAML config. Returns 0 on success, -1 on error.
@@ -681,11 +713,11 @@ pub extern "C" fn meow_cancel_proxy_probe(id: i64) {
     probe::cancel(id);
 }
 
-/// Free a string returned by `meow_probe_proxy`, `meow_lookup_ip`,
+/// Free a string returned by `meow_mitm_certificate`, `meow_probe_proxy`, `meow_lookup_ip`,
 /// `meow_logbook_read` or `meow_traffic_read`. NULL is a no-op.
 ///
 /// # Safety
-/// `s` must be NULL or a pointer from `meow_probe_proxy`, `meow_lookup_ip`,
+/// `s` must be NULL or a pointer from `meow_mitm_certificate`, `meow_probe_proxy`, `meow_lookup_ip`,
 /// `meow_logbook_read` or `meow_traffic_read`, freed only once.
 #[no_mangle]
 pub unsafe extern "C" fn meow_string_free(s: *mut c_char) {

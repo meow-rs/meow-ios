@@ -691,3 +691,31 @@
 "metrics.exit.illegalInstruction" = "تعليمة غير مشروعة";
 "metrics.exit.lockedFile" = "إيقاف مؤقت مع ملف مقفل";
 "metrics.exit.taskAssertionTimeout" = "انتهاء مهلة مهمة الخلفية";
+
+// HTTP
+"utility.nav.requests" = "الطلبات";
+"http.detail" = "تفاصيل الطلب";
+"http.method" = "الطريقة";
+"http.modules" = "الوحدات";
+"http.host" = "تصفية حسب المضيف (اختياري)";
+"http.host.error" = "أدخل اسم مضيف واحدًا مثل api.example.org بدون أحرف بدل.";
+"http.start" = "بدء الالتقاط";
+"http.stop" = "إيقاف الالتقاط";
+"http.capture" = "التقاط HTTP";
+"http.capture.location" = "اعرض الطلبات الملتقطة في الأدوات ← الطلبات.";
+"connections.clearClosed" = "مسح الطلبات المغلقة";
+"connections.closedAt %@" = "مغلق %@";
+"http.clear" = "مسح";
+"http.capture.hint" = "HTTP عبر الوكيل وHTTPS عبر MITM. حتى ٣ دقائق أو ١٠٠ طلب دون حفظ المحتوى.";
+"http.capture.error" = "تعذّر تحديث الالتقاط.";
+"http.save" = "حفظ";
+"http.mitm.hint" = "يسري على جميع ملفات التعريف على الجهاز. يمكن للوحدات المفعّلة تغيير مضيفي MITM.";
+"http.hosts" = "مضيف واحد في كل سطر";
+"http.hosts.error" = "أدخل اسم مضيف مثل api.example.org أو *.example.org.";
+"http.generate" = "إنشاء شهادة CA";
+"http.export" = "مشاركة شهادة CA";
+"http.trust" = "ثبّت الشهادة على الجهاز ثم فعّل الثقة في الإعدادات › عام › حول › إعدادات الثقة بالشهادات.";
+"http.url" = "رابط الوحدة";
+"http.url.error" = "أدخل رابط HTTP أو HTTPS جديدًا.";
+"http.modules.hint" = "تسري القواعد على جميع ملفات التعريف. تتطلب أسماء المضيفين وإعادة كتابة الترويسات MITM. البرامج النصية معطّلة.";
+"http.settings.error" = "تعذّر تطبيق الإعدادات. تحقّق من الشهادة وروابط الوحدات.";

@@ -527,6 +527,55 @@ final class MeowAPI: @unchecked Sendable {
     }
 }
 
+extension MeowAPI {
+    private static let captureSession: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.urlCache = nil
+        return URLSession(configuration: config)
+    }()
+
+    enum CaptureCommand {
+        case current
+        case start(host: String)
+        case stop(UUID)
+        case clear(UUID)
+    }
+
+    /// Omit the usual response preview from logs. Even the overview may
+    /// contain private URLs. Never retain bodies in the extension.
+    func capture(_ command: CaptureCommand) async throws -> HTTPCapture? {
+        let (base, secret) = credentials.snapshot
+        guard !secret.isEmpty else { throw URLError(.userAuthenticationRequired) }
+        let endpoint = base.appending(path: "capture")
+        var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5)
+        request.setValue("Bearer \(secret)", forHTTPHeaderField: "Authorization")
+        request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+        switch command {
+        case .current:
+            break
+        case let .start(host):
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: [
+                "host": host, "seconds": 180, "limit": 100, "max_bytes": 1_048_576, "body_bytes": 0,
+            ])
+        case let .stop(id):
+            request.url = endpoint.appending(path: "\(id.uuidString.lowercased())/stop")
+            request.httpMethod = "POST"
+        case let .clear(id):
+            request.url = endpoint.appending(path: id.uuidString.lowercased())
+            request.httpMethod = "DELETE"
+        }
+        let transport = session === URLSession.shared ? Self.captureSession : session
+        let (data, response) = try await transport.data(for: request)
+        try throwIfHTTPError(response)
+        if case .clear = command { return nil }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(HTTPCapture?.self, from: data)
+    }
+}
+
 enum MeowAPIError: Error {
     case http(status: Int)
     case malformed

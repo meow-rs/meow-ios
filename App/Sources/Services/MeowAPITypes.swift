@@ -1,6 +1,59 @@
 import Foundation
 import MeowModels
 
+struct HTTPCapture: Decodable, Sendable {
+    struct Options: Decodable, Sendable {
+        let host: String
+    }
+
+    struct Entry: Decodable, Identifiable, Hashable, Sendable {
+        let index: Int
+        let timeMs: Int64
+        let method: String
+        let url: String
+        let status: Int?
+        let elapsedMs: Int
+        let complete: Bool
+
+        var id: Int { index }
+        var date: Date { Date(timeIntervalSince1970: Double(timeMs) / 1000) }
+
+        /// Discard query and fragment before parsing. They often contain
+        /// unescaped characters and are never displayed or searched.
+        private var endpoint: URLComponents? {
+            let base = url.prefix { $0 != "?" && $0 != "#" }
+            guard var parts = URLComponents(string: String(base), encodingInvalidCharacters: true),
+                  let scheme = parts.scheme?.lowercased(), ["http", "https"].contains(scheme),
+                  parts.host?.isEmpty == false
+            else { return nil }
+            parts.scheme = scheme
+            parts.percentEncodedUser = nil
+            parts.percentEncodedPassword = nil
+            return parts
+        }
+
+        var path: String {
+            guard let endpoint else { return "—" }
+            return endpoint.percentEncodedPath.isEmpty ? "/" : endpoint.percentEncodedPath
+        }
+
+        var authority: String {
+            guard let endpoint, let host = endpoint.host else { return "—" }
+            let name = host.contains(":") && !host.hasPrefix("[") ? "[\(host)]" : host
+            return "\(name):\(endpoint.port ?? (endpoint.scheme == "https" ? 443 : 80))"
+        }
+
+        var displayURL: String {
+            endpoint?.string ?? "—"
+        }
+    }
+
+    let id: UUID
+    let options: Options
+    var stopped: String?
+    let entries: [Entry]
+}
+
 struct Proxy: Decodable, Identifiable {
     var id: String {
         name
@@ -32,7 +85,7 @@ struct ProxiesResponse: Decodable {
     let proxies: [String: Proxy]
 }
 
-struct Connection: Decodable, Identifiable {
+struct Connection: Decodable, Identifiable, Hashable {
     let id: String
     // Optional so an idle engine (or an older build without meow-rs#241,
     // which added the block) still decodes.
@@ -51,7 +104,7 @@ struct Connection: Decodable, Identifiable {
     /// JSON numbers (`u16`) and `sourceIP`/`destinationIP` as nullable —
     /// decoding the port as `String` blanked the screen the moment any
     /// connection was active. Every field here is optional on the wire.
-    struct Metadata: Decodable {
+    struct Metadata: Decodable, Hashable {
         let network: String
         let host: String
         /// Kept as `String` for display; accepts both the engine's numeric
@@ -69,6 +122,7 @@ struct Connection: Decodable, Identifiable {
         /// The host name sniffed from the first bytes (TLS SNI, HTTP Host);
         /// empty when sniffing is off or found nothing.
         let sniffHost: String
+        let process: String
 
         init(
             network: String,
@@ -78,6 +132,7 @@ struct Connection: Decodable, Identifiable {
             sourceIP: String? = nil,
             dnsMode: String = "",
             sniffHost: String = "",
+            process: String = "",
         ) {
             self.network = network
             self.host = host
@@ -86,6 +141,7 @@ struct Connection: Decodable, Identifiable {
             self.sourceIP = sourceIP
             self.dnsMode = dnsMode
             self.sniffHost = sniffHost
+            self.process = process
         }
 
         init(from decoder: Decoder) throws {
@@ -95,6 +151,7 @@ struct Connection: Decodable, Identifiable {
             destinationIP = try container.decodeIfPresent(String.self, forKey: .destinationIP)
             sourceIP = try? container.decodeIfPresent(String.self, forKey: .sourceIP)
             dnsMode = (try? container.decodeIfPresent(String.self, forKey: .dnsMode)) ?? ""
+            process = (try? container.decode(String.self, forKey: .process)) ?? ""
             sniffHost = (try? container.decodeIfPresent(String.self, forKey: .sniffHost)) ?? ""
             if let port = try? container.decode(String.self, forKey: .destinationPort) {
                 destinationPort = port
@@ -110,7 +167,7 @@ struct Connection: Decodable, Identifiable {
 /// Top-level so `Connection.Metadata` stays within swiftlint's 1-level
 /// type-nesting budget.
 private enum ConnectionMetadataKeys: String, CodingKey {
-    case network, host, destinationPort, destinationIP, sourceIP, dnsMode, sniffHost
+    case network, host, destinationPort, destinationIP, sourceIP, dnsMode, sniffHost, process
 }
 
 struct ConnectionsResponse: Decodable {

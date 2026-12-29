@@ -4,6 +4,7 @@ struct NavRow: View {
     let title: LocalizedStringKey
     let systemImage: String
     let identifier: String
+    var value: String?
     let action: () -> Void
 
     var body: some View {
@@ -18,6 +19,11 @@ struct NavRow: View {
                     .font(.subheadline)
                     .foregroundStyle(.primary)
                 Spacer()
+                if let value {
+                    Text(value)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)

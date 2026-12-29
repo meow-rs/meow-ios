@@ -9,6 +9,8 @@ import SwiftUI
 /// kept here would reset on every move — popping a pushed screen mid-fold.
 struct EngineOverviewSection: View {
     let showsStatusSummary: Bool
+    let settings: HTTPSettings
+    let settingsFailed: Bool
     @Binding var routeMode: RouteMode
     @Binding var auxiliaryDestination: EngineAuxiliaryDestination?
 
@@ -21,10 +23,14 @@ struct EngineOverviewSection: View {
 
     init(
         showsStatusSummary: Bool = true,
+        settings: HTTPSettings,
+        settingsFailed: Bool,
         routeMode: Binding<RouteMode>,
         auxiliaryDestination: Binding<EngineAuxiliaryDestination?>,
     ) {
         self.showsStatusSummary = showsStatusSummary
+        self.settings = settings
+        self.settingsFailed = settingsFailed
         _routeMode = routeMode
         _auxiliaryDestination = auxiliaryDestination
     }
@@ -36,6 +42,7 @@ struct EngineOverviewSection: View {
                 trafficRow
             }
             routeModeRow
+            HTTPToolsSection(settings: settings, failed: settingsFailed, destination: $auxiliaryDestination)
             auxiliaryNavSection
         }
         .task(id: vpnManager.stage) {
@@ -159,14 +166,6 @@ struct EngineOverviewSection: View {
         GlassCard {
             VStack(spacing: 0) {
                 NavRow(
-                    title: "home.nav.connections",
-                    systemImage: "chevron.right.square",
-                    identifier: "home.nav.connections",
-                ) { auxiliaryDestination = .connections }
-
-                Divider().padding(.leading, 42)
-
-                NavRow(
                     title: "home.nav.rules",
                     systemImage: "arrow.triangle.branch",
                     identifier: "home.nav.rules",
@@ -260,7 +259,7 @@ extension RouteMode {
 }
 
 enum EngineAuxiliaryDestination: Identifiable {
-    case connections
+    case capture, mitm, modules
     case rules
     case providers
     case diagnostics
@@ -275,11 +274,16 @@ enum EngineAuxiliaryDestination: Identifiable {
 /// container.
 struct EngineAuxiliaryDestinationView: View {
     let destination: EngineAuxiliaryDestination
+    @Binding var settings: HTTPSettings
 
     var body: some View {
         switch destination {
-        case .connections:
-            ConnectionsView()
+        case .capture:
+            HTTPCaptureView()
+        case .mitm:
+            HTTPSettingsEditor(page: .mitm, settings: $settings)
+        case .modules:
+            HTTPSettingsEditor(page: .modules, settings: $settings)
         case .rules:
             RulesView()
         case .providers:

@@ -38,14 +38,17 @@ struct ConnectionDetailSources: Sendable {
     var ipGeo: @Sendable (_ ip: String) async -> IPGeo
     var close: @Sendable (_ id: String) async throws -> Void
 
-    static func live(api: MeowAPI) -> Self {
+    static func live(api: MeowAPI, history: RequestHistory) -> Self {
         .init(
-            connections: { try await api.getConnections().connections ?? [] },
+            connections: { try await history.refresh(api: api) },
             rules: { try await api.getRules().rules },
             proxies: { try await api.getProxies().proxies },
             dnsCache: { try await api.getDnsResults(search: $0) },
             ipGeo: { await IPGeoLookup.lookup($0) },
-            close: { try await api.closeConnection(id: $0) },
+            close: { id in
+                try await api.closeConnection(id: id)
+                await history.close(id: id)
+            },
         )
     }
 }
@@ -96,8 +99,10 @@ final class ConnectionDetailModel {
         lastListed = clock()
     }
 
-    convenience init(connection: Connection, api: MeowAPI) {
-        self.init(connection: connection, sources: .live(api: api))
+    convenience init(connection: Connection, lastSeen: Date?, api: MeowAPI, history: RequestHistory) {
+        self.init(connection: connection, sources: .live(api: api, history: history))
+        self.lastSeen = lastSeen
+        if let lastSeen { lastListed = lastSeen }
     }
 
     /// Looks up the rule and the far end once, both fixed when the flow
@@ -118,6 +123,7 @@ final class ConnectionDetailModel {
         do {
             listed = try await sources.connections().first { $0.id == id }
         } catch is URLError {
+            guard !Task.isCancelled else { return }
             // The controller is gone (VPN stopped), and its flows with it.
             // A later poll that lists this one puts it back.
             listed = nil
@@ -128,9 +134,13 @@ final class ConnectionDetailModel {
             connection = listed
             lastSeen = nil
             lastListed = clock()
-        } else if lastSeen == nil {
-            lastSeen = lastListed
+        } else {
+            markDisconnected()
         }
+    }
+
+    func markDisconnected() {
+        if lastSeen == nil { lastSeen = lastListed }
     }
 
     /// Closes the connection; the page shows it closed at once.

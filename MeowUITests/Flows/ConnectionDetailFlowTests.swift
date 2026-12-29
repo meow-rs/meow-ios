@@ -3,6 +3,7 @@ import XCTest
 /// Flow: tap a row on Connections to open its detail page. `-ScreenshotDemo`
 /// launches the mock tunnel connected, and the simulator's canned engine
 /// lists three connections (`MeowAPI.mockConnections()`).
+@MainActor
 final class ConnectionDetailFlowTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -12,15 +13,8 @@ final class ConnectionDetailFlowTests: XCTestCase {
         let meow = MeowApp()
         meow.app.launchArguments.append("-ScreenshotDemo")
         meow.launch()
-        XCTAssertTrue(meow.subscriptionsTab.waitForExistence(timeout: 5))
-        meow.subscriptionsTab.tap()
-        // At compact width the Engine section sits below the configs.
-        let nav = meow.app.descendants(matching: .any)["home.nav.connections"]
-        for _ in 0 ..< 6 where !(nav.exists && nav.isHittable) {
-            meow.app.swipeUp()
-        }
-        XCTAssertTrue(nav.waitForExistence(timeout: 5))
-        nav.tap()
+        meow.utilityTab.tap()
+        meow.app.buttons["utility.nav.requests"].tap()
 
         let row = meow.app.descendants(matching: .any)["connections.row.\(id)"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
@@ -58,6 +52,14 @@ final class ConnectionDetailFlowTests: XCTestCase {
         XCTAssertTrue(waitForField(meow, "remoteIP", containing: "17.253.144.10"))
         XCTAssertTrue(field(meow, "remoteIP").label.contains("From the DNS cache"))
         XCTAssertTrue(field(meow, "dnsMode").label.contains("fake-ip"))
+    }
+
+    func testDisconnectClosesTheOpenDetail() {
+        let meow = openConnection("sim-2")
+        XCTAssertTrue(waitForField(meow, "status", containing: "Active"))
+        meow.home.vpnToggle.tap()
+        XCTAssertTrue(waitForField(meow, "status", containing: "Closed"))
+        XCTAssertFalse(meow.app.buttons["connectionDetail.menu"].exists)
     }
 
     func testCloseLivesInTheDetailMenu() {

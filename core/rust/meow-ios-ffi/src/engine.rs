@@ -106,6 +106,12 @@ fn prepare_ios_config(yaml: &str) -> Result<String> {
             "redir-port",
             "tproxy-port",
             "listeners",
+            // These are opt-in, device-local settings. A downloaded profile
+            // must never select a signing key or enable remote modules.
+            "mitm",
+            "surge-mitm",
+            "module",
+            "script",
         ] {
             m.remove(serde_yaml::Value::String(key.to_string()));
         }
@@ -359,8 +365,9 @@ pub fn start(config_path: &str) -> Result<()> {
     let (ledger_enabled, ledger_options) = traffic_ledger(&profile);
     meow_common::traffic_ledger::apply(ledger_enabled, ledger_options);
 
-    let (raw, disk_hash) = parse_ios_config(&profile)?;
+    let (mut raw, disk_hash) = parse_ios_config(&profile)?;
     drop(profile);
+    crate::http_tools::install(&mut raw, config_path, None)?;
     let cache_dir = meow_config::resource_cache_dir_for_config_path(config_path);
     // Initial provider fetches already use these process-wide dial settings.
     // Restore them if startup fails, as build_config does for global-ua.
@@ -370,12 +377,13 @@ pub fn start(config_path: &str) -> Result<()> {
     meow_common::dial::set_tcp_concurrent(meow_config::effective_tcp_concurrent(
         raw.tcp_concurrent,
     ));
-    let cfg = crate::get_engine_runtime()
+    let mut cfg = crate::get_engine_runtime()
         .block_on(meow_config::build_config(raw, Some(&cache_dir)))
         .inspect_err(|_| {
             meow_common::set_outbound_tcp_keepalive(previous_keepalive);
             meow_common::dial::set_tcp_concurrent(previous_concurrent);
         })?;
+    crate::http_tools::remove_overlay(&mut cfg.raw);
     meow_proxy::health::set_unified_delay(cfg.raw.unified_delay.unwrap_or(false));
     let disk_baseline = Arc::new(meow_config::DiskConfigBaseline::from_loaded(
         cfg.raw.clone(),
@@ -726,6 +734,10 @@ fn ledger_settings(
 /// the DNS server/resolver, fake-IP, and the REST controller itself. Changes
 /// to those still require a stop→start.
 pub fn reload(config_path: &str) -> Result<()> {
+    reload_with_http_settings(config_path, None)
+}
+
+pub fn reload_with_http_settings(config_path: &str, settings: Option<&str>) -> Result<()> {
     // Parse BEFORE touching the running engine; the rebuild below is the
     // remaining validation. On any error the old config keeps running
     // untouched.
@@ -734,7 +746,6 @@ pub fn reload(config_path: &str) -> Result<()> {
     let (mut raw, disk_hash) = parse_ios_config(&profile)?;
     drop(profile);
     let strict = raw.strict.unwrap_or(false);
-    let mode = raw_mode(&raw)?;
     let connection_notes = raw.connection_notes.unwrap_or(false);
     // Checked against the ceiling `start` enforces, before anything changes.
     let tcp_idle_timeout = meow_config::resolve_tcp_idle_timeout(&raw)?;
@@ -758,7 +769,25 @@ pub fn reload(config_path: &str) -> Result<()> {
                 .map_err(|e| anyhow::anyhow!("{e} (strict mode)"))?;
         }
 
+        // A new module can need a network fetch. Stage it before taking
+        // the controller lock. A profile reload reads the committed local
+        // settings under the lock so it cannot resurrect an old overlay.
+        let prepared = if settings.is_some() {
+            Some(crate::http_tools::prepare(&mut raw, config_path, settings, &cache_dir).await?)
+        } else {
+            None
+        };
         let _lane = meow_api::routes::CONFIG_MUTATION.lock().await;
+        // Applying just HTTP settings must keep a mode chosen from the
+        // in-app picker or widget since the profile was last written.
+        if settings.is_some() {
+            raw.mode = Some(live.tunnel.mode().to_string());
+        }
+        let mode = raw_mode(&raw)?;
+        let module_cache = match prepared {
+            Some(cache) => cache,
+            None => crate::http_tools::prepare(&mut raw, config_path, None, &cache_dir).await?,
+        };
         let providers: HashMap<String, Arc<ProxyProvider>> = live
             .proxy_providers
             .iter()
@@ -771,7 +800,7 @@ pub fn reload(config_path: &str) -> Result<()> {
         let direct_policy = live.tunnel.direct_policy_cell();
         // Blocking pool, as meow-api does: the rebuild loads rule providers
         // synchronously.
-        let (raw, rebuilt) = tokio::task::spawn_blocking(move || {
+        let (mut raw, rebuilt) = tokio::task::spawn_blocking(move || {
             let rebuilt = meow_config::rebuild_from_raw_runtime_with_policy(
                 &raw,
                 Some(&resolver_slot),
@@ -798,9 +827,24 @@ pub fn reload(config_path: &str) -> Result<()> {
             dropped_providers,
             ..
         } = rebuilt?;
+        crate::http_tools::remove_overlay(&mut raw);
 
         // Commit only after validation. Existing listeners and DIRECT adapters
         // share these handles with the rebuilt route table.
+        let engine = slot().lock();
+        if let Some(json) = settings {
+            anyhow::ensure!(
+                engine.as_ref().is_some_and(|current| {
+                    Arc::ptr_eq(&current.live.raw_config, &live.raw_config)
+                }),
+                "tunnel changed during HTTP settings update"
+            );
+            anyhow::ensure!(
+                meow_config::sha256_bytes(&std::fs::read(config_path)?) == disk_hash,
+                "profile changed during HTTP settings update"
+            );
+            crate::http_tools::save(config_path, json)?;
+        }
         let mut current = live.raw_config.write();
         meow_common::set_outbound_tcp_keepalive(keepalive);
         meow_common::dial::set_tcp_concurrent(meow_config::effective_tcp_concurrent(
@@ -846,6 +890,9 @@ pub fn reload(config_path: &str) -> Result<()> {
         meow_common::traffic_ledger::reconfigure(ledger_enabled, ledger_options);
         live.disk_baseline.reset_from_disk(raw.clone(), disk_hash);
         *current = raw;
+        drop(current);
+        drop(engine);
+        module_cache.commit().await;
         anyhow::Ok(())
     })?;
     info!("meow-rs engine config hot-reloaded");
@@ -1642,6 +1689,93 @@ rules:
   - SUB-RULE,via-{provider}
 "#
         )
+    }
+
+    #[test]
+    fn local_http_settings_admit_then_persist_and_restore_on_restart() {
+        let _lock = super::ENGINE_TESTS.lock();
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("effective-config.yaml");
+        let config = path.to_str().unwrap();
+        write_profile(
+            &path,
+            "module: [https://ignored.invalid/a]\nmitm: {}\nsurge-mitm: {}\nscript: []\nrules: ['MATCH,DIRECT']",
+        );
+        let original = std::fs::read(&path).unwrap();
+        let dir = tmp.path().join("http-tools");
+        crate::http_tools::save(config, r#"{"mitm":false,"hosts":[],"modules":[]}"#).unwrap();
+        let identity = dir.join("identity.json");
+        std::fs::write(&identity, "{}").unwrap();
+        let cert =
+            meow_config::surge_modules::mitm_certificate(identity.to_str().unwrap(), true).unwrap();
+        assert!(cert["generated"].as_bool().unwrap());
+        let _stop = StopOnDrop;
+        start(config).unwrap();
+        assert!(live().tunnel.route_snapshot().https.is_none());
+        assert!(live().raw_config.read().module.is_none());
+        assert!(live().raw_config.read().script.is_none());
+
+        // A cold module must be prepared on reload just as on initial start.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = std::thread::spawn(move || {
+            use std::io::{BufRead, BufReader, Write};
+            let (mut client, _) = listener.accept().unwrap();
+            for line in BufReader::new(&client).lines() {
+                if line.unwrap().is_empty() {
+                    break;
+                }
+            }
+            let module = "[Rule]\nDOMAIN,example.org,REJECT\n";
+            write!(
+                client,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{module}",
+                module.len()
+            )
+            .unwrap();
+        });
+        let mut settings = serde_json::json!({
+            "mitm":true, "hosts":["api.example.org"],
+            "modules":[{"url":format!("http://{addr}/test.sgmodule"),"enabled":true}]
+        });
+        let saved = settings.to_string();
+        live().tunnel.set_mode(TunnelMode::Global);
+        super::reload_with_http_settings(config, Some(&saved)).unwrap();
+        server.join().unwrap();
+        assert_eq!(live().tunnel.mode(), TunnelMode::Global);
+        assert!(live().raw_config.read().mitm.is_none());
+        assert!(live().raw_config.read().module.is_none());
+        let routes = live().tunnel.route_snapshot();
+        assert!(routes
+            .https
+            .as_ref()
+            .unwrap()
+            .matches("api.example.org", 443));
+        assert_eq!(routes.rules.len(), 2);
+        assert_eq!(routes.rules[0].adapter(), "REJECT");
+        settings["hosts"] = serde_json::json!(["invalid/host"]);
+        assert!(super::reload_with_http_settings(config, Some(&settings.to_string())).is_err());
+        assert!(Arc::ptr_eq(&routes, &live().tunnel.route_snapshot()));
+        assert_eq!(
+            std::fs::read_to_string(dir.join("settings.json")).unwrap(),
+            saved
+        );
+        assert_eq!(std::fs::read(&path).unwrap(), original);
+
+        stop();
+        start(config).unwrap();
+        assert!(live().tunnel.route_snapshot().https.is_some());
+        assert!(live().raw_config.read().mitm.is_none());
+        assert!(live().raw_config.read().module.is_none());
+        assert_eq!(live().tunnel.route_snapshot().rules.len(), 2);
+        reload(config).unwrap();
+        assert!(live().tunnel.route_snapshot().https.is_some());
+        assert_eq!(live().tunnel.route_snapshot().rules.len(), 2);
+        settings["mitm"] = false.into();
+        settings["modules"][0]["enabled"] = false.into();
+        super::reload_with_http_settings(config, Some(&settings.to_string())).unwrap();
+        assert!(live().tunnel.route_snapshot().https.is_none());
+        assert_eq!(live().tunnel.route_snapshot().rules.len(), 1);
     }
 
     #[test]

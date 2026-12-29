@@ -283,3 +283,83 @@ struct ConnectionsTests {
         Issue.record("ConnectionsTests.malformedPayloadSurfaces not implemented — skeleton gated on T4.5")
     }
 }
+
+@MainActor
+@Suite("Requests", .tags(.model))
+struct RequestHistoryTests {
+    private func flow(_ id: String, _ start: Int) -> Connection {
+        Connection(
+            id: id,
+            metadata: .init(network: "tcp", host: "example.org", destinationPort: "443",
+                            destinationIP: "192.0.2.5", process: "Meow"),
+            upload: 1, download: 2, start: String(start), chains: ["DIRECT"], rule: "MATCH", rulePayload: "",
+        )
+    }
+
+    private func capture(_ url: String) -> HTTPCapture {
+        let entry = HTTPCapture.Entry(
+            index: 0, timeMs: 12000, method: "GET", url: url,
+            status: 200, elapsedMs: 40, complete: true,
+        )
+        return HTTPCapture(id: UUID(), options: .init(host: ""), entries: [entry])
+    }
+
+    @Test func `recent without capture`() {
+        let history = RequestHistory()
+        let first = flow("first", 1)
+        let second = flow("second", 2)
+        let sample = Date(timeIntervalSince1970: 20)
+        history.receive([first, second], at: sample)
+        history.receive([first])
+        #expect(history.rows.map(\.id) == ["second", "first"])
+        #expect(history.rows.first?.lastSeen == sample)
+        #expect(history.rows.last?.matches("192.0.2") == true)
+        #expect(history.rows.last?.matches("meow") == true)
+        history.receive([first, second])
+        #expect(history.rows.count == 2)
+        #expect(history.recent.isEmpty)
+        history.close(id: "first")
+        history.clearClosed()
+        #expect(history.rows.map(\.id) == ["second"])
+        history.receive((1 ... 205).map { flow(String($0), $0) })
+        history.receive([])
+        #expect(history.rows.count == 200)
+        #expect(history.rows.last?.id == "6")
+    }
+
+    @Test func `matching and ambiguous exchanges`() {
+        let history = RequestHistory()
+        let first = flow("first", 10)
+        history.receive([first])
+        history.updateCapture(capture("https://example.org/feed?query=1"))
+        #expect(history.rows.count == 1)
+        #expect(history.rows.first?.entries.first?.displayURL == "https://example.org/feed")
+        #expect(history.rows.first?.matches("feed") == true)
+        #expect(history.rows.first?.matches("query") == false)
+        history.receive([first, flow("second", 11)])
+        #expect(history.rows.count == 3)
+        #expect(history.rows.first?.connection == nil)
+        history.updateCapture(capture("https://example.org:8443/feed"))
+        #expect(history.rows.first?.connection == nil)
+        history.updateCapture(nil)
+        #expect(history.rows.count == 2)
+        history.receive([])
+        history.updateCapture(capture("https://other.example.org/"))
+        #expect(history.rows.count == 3)
+        history.clearClosed()
+        history.receive([])
+        #expect(history.rows.isEmpty)
+    }
+
+    @Test func `URL redaction and address matching`() {
+        let entry = capture("http://user@[::1]:8080/v1/health?q=1#section").entries[0]
+        #expect(entry.displayURL == "http://[::1]:8080/v1/health")
+        #expect(entry.authority == "[::1]:8080")
+        let filtered = capture("HTTPS://example.org/feed?ids[]=1|2&filter={open}#top").entries[0]
+        #expect(filtered.displayURL == "https://example.org/feed")
+        #expect(filtered.authority == "example.org:443")
+        #expect(filtered.path == "/feed")
+        #expect(capture("broken").entries[0].displayURL == "—")
+        #expect(capture("ftp://example.org/file").entries[0].displayURL == "—")
+    }
+}

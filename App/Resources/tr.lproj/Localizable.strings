@@ -692,3 +692,31 @@
 "metrics.exit.illegalInstruction" = "Geçersiz komut";
 "metrics.exit.lockedFile" = "Kilitli dosyayla askıya alındı";
 "metrics.exit.taskAssertionTimeout" = "Arka plan görevi zaman aşımı";
+
+// HTTP
+"utility.nav.requests" = "İstekler";
+"http.detail" = "İstek Ayrıntıları";
+"http.method" = "Yöntem";
+"http.modules" = "Modüller";
+"http.host" = "Alan adı filtresi (isteğe bağlı)";
+"http.host.error" = "Joker karakter olmadan api.example.org gibi tek bir alan adı girin.";
+"http.start" = "Yakalamayı Başlat";
+"http.stop" = "Yakalamayı Durdur";
+"http.capture" = "HTTP Yakalama";
+"http.capture.location" = "Yakalanan istekleri Araçlar → İstekler bölümünde görüntüleyin.";
+"connections.clearClosed" = "Kapatılanları Temizle";
+"connections.closedAt %@" = "Kapalı %@";
+"http.clear" = "Temizle";
+"http.capture.hint" = "Proxy üzerinden HTTP ve MITM üzerinden HTTPS. Gövdeler hariç en fazla 3 dakika veya 100 istek.";
+"http.capture.error" = "Yakalama güncellenemedi.";
+"http.save" = "Kaydet";
+"http.mitm.hint" = "Bu aygıttaki tüm profiller için geçerlidir. Etkin modüller MITM alan adlarını değiştirebilir.";
+"http.hosts" = "Her satıra bir alan adı";
+"http.hosts.error" = "api.example.org veya *.example.org gibi bir alan adı girin.";
+"http.generate" = "CA Sertifikası Oluştur";
+"http.export" = "CA Sertifikasını Paylaş";
+"http.trust" = "Sertifikayı yükleyip Ayarlar › Genel › Hakkında › Sertifika Güven Ayarları bölümünde güveni etkinleştirin.";
+"http.url" = "Modül URL’si";
+"http.url.error" = "Yeni bir HTTP veya HTTPS URL’si girin.";
+"http.modules.hint" = "Kurallar tüm profillere uygulanır. Alan adları ve başlık değişiklikleri için MITM gerekir. Betikler çalıştırılmaz.";
+"http.settings.error" = "Ayarlar uygulanamadı. Sertifikayı ve modül URL’lerini kontrol edin.";

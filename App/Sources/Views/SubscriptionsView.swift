@@ -19,6 +19,8 @@ struct SubscriptionsView: View {
     // Owned here, not by `EngineOverviewSection`: the section changes
     // container on a fold and would otherwise reset (popping a pushed screen).
     @State private var routeMode: RouteMode = .rule
+    @State private var httpSettings = HTTPSettings()
+    @State private var httpLoadFailed = false
     @State private var auxiliaryDestination: EngineAuxiliaryDestination?
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -39,7 +41,15 @@ struct SubscriptionsView: View {
         }
         .background(AppTheme.screenBackground)
         .navigationDestination(item: $auxiliaryDestination) { destination in
-            EngineAuxiliaryDestinationView(destination: destination)
+            EngineAuxiliaryDestinationView(destination: destination, settings: $httpSettings)
+        }
+        .onAppear {
+            do {
+                httpSettings = try HTTPSettings.load()
+                httpLoadFailed = false
+            } catch {
+                httpLoadFailed = true
+            }
         }
         .navigationTitle("subscriptions.nav.title")
         .navigationBarTitleDisplayMode(.inline)
@@ -120,6 +130,8 @@ struct SubscriptionsView: View {
     private var engineSection: some View {
         EngineOverviewSection(
             showsStatusSummary: false,
+            settings: httpSettings,
+            settingsFailed: httpLoadFailed,
             routeMode: $routeMode,
             auxiliaryDestination: $auxiliaryDestination,
         )

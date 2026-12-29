@@ -143,7 +143,7 @@ private func initialTab() -> ContentTab {
     }
     // Traffic/Logs moved under Utility; keep old screenshot tab names working.
     // Statistics lives there too.
-    if ["traffic", "statistics", "logs", "dns"].contains(rawTab) {
+    if ["traffic", "statistics", "logs", "dns", "requests"].contains(rawTab) {
         return .utility
     }
     return ContentTab(rawValue: rawTab) ?? .subscriptions

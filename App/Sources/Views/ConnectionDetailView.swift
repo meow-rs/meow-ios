@@ -8,6 +8,9 @@ struct ConnectionDetailView: View {
     static let placeholder = "—"
 
     @Environment(\.locale) private var locale
+    @Environment(RequestHistory.self) private var history
+    @Environment(VpnManager.self) private var vpn
+    @Environment(\.scenePhase) private var scene
     @State private var model: ConnectionDetailModel
 
     init(model: ConnectionDetailModel) {
@@ -21,6 +24,7 @@ struct ConnectionDetailView: View {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     section(overview(now: context.date))
                 }
+                capturedRequests
                 section(routing)
                 if !addresses.isEmpty {
                     section(addresses)
@@ -30,7 +34,7 @@ struct ConnectionDetailView: View {
             .padding(16)
         }
         .background(AppTheme.screenBackground)
-        .navigationTitle("connectionDetail.title")
+        .navigationTitle("http.detail")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if model.active {
@@ -49,7 +53,40 @@ struct ConnectionDetailView: View {
                 }
             }
         }
-        .task { await model.run() }
+        .observeCapture()
+        .onChange(of: vpn.stage, initial: true) { _, stage in
+            if stage != .connected { model.markDisconnected() }
+        }
+        .task(id: scene == .active && vpn.stage == .connected) {
+            guard scene == .active, vpn.stage == .connected else { return }
+            await model.run()
+        }
+    }
+
+    @ViewBuilder private var capturedRequests: some View {
+        if let session = history.capture?.id, let row = history.rows.first(where: { $0.id == connection.id }),
+           !row.entries.isEmpty
+        {
+            GlassCard {
+                VStack(spacing: 0) {
+                    ForEach(row.entries) { entry in
+                        if entry.index != row.entries.first?.index { Divider() }
+                        NavigationLink {
+                            HTTPEntryDetail(session: session, index: entry.index)
+                        } label: {
+                            HStack {
+                                HTTPEntryLabel(entry: entry)
+                                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("http.request.\(entry.index)")
+                    }
+                }
+            }
+        }
     }
 
     private var connection: Connection {

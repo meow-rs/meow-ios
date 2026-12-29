@@ -682,3 +682,31 @@
 "metrics.exit.illegalInstruction" = "非法指令";
 "metrics.exit.lockedFile" = "挂起时持有文件锁";
 "metrics.exit.taskAssertionTimeout" = "后台任务超时";
+
+// HTTP
+"utility.nav.requests" = "请求";
+"http.detail" = "请求详情";
+"http.method" = "方法";
+"http.modules" = "模块";
+"http.host" = "按域名筛选（可选）";
+"http.host.error" = "请输入单个域名，例如 api.example.org，不能包含通配符。";
+"http.start" = "开始抓包";
+"http.stop" = "停止抓包";
+"http.capture" = "HTTP 抓包";
+"http.capture.location" = "在「工具 → 请求」中查看抓包详情。";
+"connections.clearClosed" = "清除已关闭的请求";
+"connections.closedAt %@" = "已关闭 %@";
+"http.clear" = "清空";
+"http.capture.hint" = "记录经 HTTP 代理的请求和 MITM 处理的 HTTPS 请求。最多 3 分钟或 100 条，不保存正文。";
+"http.capture.error" = "抓包更新失败。";
+"http.save" = "保存";
+"http.mitm.hint" = "对本机所有配置生效。启用的模块可以更改 MITM 域名。";
+"http.hosts" = "域名，每行一个";
+"http.hosts.error" = "请输入域名，例如 api.example.org 或 *.example.org。";
+"http.generate" = "生成 CA 证书";
+"http.export" = "分享 CA 证书";
+"http.trust" = "在本机安装证书后，前往「设置 › 通用 › 关于本机 › 证书信任设置」开启信任。";
+"http.url" = "模块 URL";
+"http.url.error" = "请输入未添加过的 HTTP 或 HTTPS 地址。";
+"http.modules.hint" = "规则对所有配置生效。域名和标头重写需开启 MITM。暂不执行脚本。";
+"http.settings.error" = "应用设置失败，请检查证书和模块地址。";
