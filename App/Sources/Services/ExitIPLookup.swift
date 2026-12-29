@@ -69,6 +69,10 @@ struct ExitIPSource: Sendable {
     static let ipSb = ExitIPSource(url: URL(string: "https://api.ip.sb/geoip")!, parse: parseIpSb)
     static let ipwhoIs = ExitIPSource(url: URL(string: "https://ipwho.is/")!, parse: parseIpwhoIs)
     static let ipinfo = ExitIPSource(url: URL(string: "https://ipinfo.io/json")!, parse: parseIpinfo)
+    static let internetData = ExitIPSource(
+        url: URL(string: "https://api.internetdata.io/myip")!,
+        parse: parseInternetData,
+    )
 }
 
 /// Asks public geo-IP services which address traffic leaves from, fetching
@@ -83,7 +87,7 @@ struct ExitIPSource: Sendable {
 struct ExitIPLookup: Sendable {
     static let defaultTotalTimeout: Duration = .seconds(8)
 
-    var sources: [ExitIPSource] = [.ipSb, .ipwhoIs, .ipinfo]
+    var sources: [ExitIPSource] = [.ipSb, .ipwhoIs, .ipinfo, .internetData]
     /// The body of a 2xx answer from `url`; anything else throws.
     let fetcher: @Sendable (URL) async throws -> String
     var totalTimeout: Duration = Self.defaultTotalTimeout
@@ -181,6 +185,23 @@ func parseIpinfo(_ json: [String: Any]) throws -> ExitIP {
         country: nil,
         asn: asn,
         org: org,
+    )
+}
+
+/// `{"ip": "…", "location": {"country": "FI", "country_name": "Finland"}, "asn": {"asn": 24940, "name": "…"}, …}`.
+/// A private address is `"is_bogon": true` with every other field empty.
+func parseInternetData(_ json: [String: Any]) throws -> ExitIP {
+    if json.bool("is_bogon") == true {
+        throw ExitIPLookupError(message: "internetdata.io: bogon address")
+    }
+    let location = json["location"] as? [String: Any]
+    let asn = json["asn"] as? [String: Any]
+    return try ExitIP(
+        ip: json.requireIP("internetdata.io"),
+        countryCode: countryCode(location?.string("country")),
+        country: location?.string("country_name"),
+        asn: asn?.int("asn").flatMap { $0 > 0 ? $0 : nil },
+        org: asn?.string("name"),
     )
 }
 

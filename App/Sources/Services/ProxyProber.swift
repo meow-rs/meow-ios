@@ -127,7 +127,7 @@ struct ProxyProber: Sendable {
     func exitIPFetcher(proxy: String) -> @Sendable (URL) async throws -> String {
         { url in
             let response = try await get(proxy: proxy, url: url)
-            // Rate limits come back as 403 (ip.sb) or 429 (ipinfo.io).
+            // Rate limits come back as 403 (ip.sb) or 429 (ipinfo.io, internetdata.io).
             guard (200 ..< 300).contains(response.status) else {
                 throw ExitIPLookupError(message: "\(url.host() ?? "?") returned HTTP \(response.status)")
             }

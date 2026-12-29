@@ -70,6 +70,30 @@ struct ExitIPLookupTests {
     }
 
     @Test
+    func `internetdata.io reads its location and asn blocks and refuses bogons`() throws {
+        let exitIP = try parseInternetData(json(#"""
+        {"ip": "8.8.8.8", "is_bogon": false,
+         "location": {"continent": "NA", "country": "US", "country_name": "United States"},
+         "asn": {"asn": 15169, "name": "Google LLC", "domain": "google.com", "prefix": "8.8.8.0/24"}}
+        """#))
+        #expect(exitIP == ExitIP(
+            ip: "8.8.8.8",
+            countryCode: "US",
+            country: "United States",
+            asn: 15169,
+            org: "Google LLC",
+        ))
+
+        // A block it leaves out, or an unknown ASN as 0, is no data rather than AS0.
+        let sparse = try parseInternetData(json(#"{"ip": "95.216.1.2", "asn": {"asn": 0, "name": ""}}"#))
+        #expect(sparse == ExitIP(ip: "95.216.1.2", countryCode: nil, country: nil, asn: nil, org: nil))
+
+        #expect(throws: ExitIPLookupError(message: "internetdata.io: bogon address")) {
+            try parseInternetData(json(#"{"ip": "10.0.0.2", "is_bogon": true, "asn": {"asn": 0}}"#))
+        }
+    }
+
+    @Test
     func `country codes are normalised or dropped`() throws {
         #expect(try parseIpSb(json(#"{"ip": "1.2.3.4", "country_code": "jp"}"#)).countryCode == "JP")
         #expect(try parseIpSb(json(#"{"ip": "1.2.3.4", "country_code": "JPN"}"#)).countryCode == nil)
@@ -121,6 +145,24 @@ struct ExitIPLookupTests {
         let exitIP = try await lookup.lookup()
         #expect(exitIP.ip == "198.51.100.4")
         #expect(asked.all == ["refuses.example", "garbles.example", "answers.example"])
+    }
+
+    @Test
+    func `the default sources end with internetdata.io, asked once the others refuse`() async throws {
+        let asked = Recorder<String>()
+        let lookup = ExitIPLookup(
+            fetcher: { url in
+                asked.append(url.host() ?? "")
+                guard url.host() == "api.internetdata.io" else {
+                    throw ExitIPLookupError(message: "\(url.host() ?? "?") returned HTTP 429")
+                }
+                return #"{"ip": "198.51.100.4", "location": {"country": "JP"}}"#
+            },
+        )
+        let exitIP = try await lookup.lookup()
+        #expect(exitIP.ip == "198.51.100.4")
+        #expect(exitIP.countryCode == "JP")
+        #expect(asked.all == ["api.ip.sb", "ipwho.is", "ipinfo.io", "api.internetdata.io"])
     }
 
     @Test
