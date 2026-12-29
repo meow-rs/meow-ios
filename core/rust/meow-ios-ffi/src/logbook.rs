@@ -101,7 +101,7 @@ mod tests {
 
     #[test]
     fn reads_what_the_engine_recorded_after_it_stopped() {
-        // The logbook is process-wide; no other test here installs one.
+        let _serial = crate::engine::ENGINE_TESTS.lock();
         let home = Home::new("logbook-read");
         logbook::install(&home.path().join(logbook::DIR_NAME), Default::default()).unwrap();
         for (level, message) in [
