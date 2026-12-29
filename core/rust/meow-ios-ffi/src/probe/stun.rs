@@ -513,7 +513,7 @@ mod tests {
     }
 
     // -----------------------------------------------------------------------
-    // An RFC 5780 server on loopback: 127.0.0.1 and 127.0.0.2, two ports each
+    // An RFC 5780 server on loopback: two logical IPs, two ports each
     // -----------------------------------------------------------------------
 
     #[derive(Clone, Copy)]
@@ -525,30 +525,35 @@ mod tests {
         RefusesChange,
     }
 
-    async fn stun_server(mode: ServerMode) -> SocketAddr {
-        let (a1, a2): (IpAddr, IpAddr) =
-            ("127.0.0.1".parse().unwrap(), "127.0.0.2".parse().unwrap());
-        let (sockets, p1, p2) = loop {
-            let first = UdpSocket::bind((a1, 0)).await.unwrap();
-            let p1 = first.local_addr().unwrap().port();
-            let second = UdpSocket::bind((a1, 0)).await.unwrap();
-            let p2 = second.local_addr().unwrap().port();
-            let (Ok(third), Ok(fourth)) = (
-                UdpSocket::bind((a2, p1)).await,
-                UdpSocket::bind((a2, p2)).await,
-            ) else {
-                continue;
-            };
-            break ([first, second, third, fourth].map(Arc::new), p1, p2);
-        };
-        let by_addr: HashMap<SocketAddr, Arc<UdpSocket>> = sockets
-            .iter()
-            .map(|s| (s.local_addr().unwrap(), Arc::clone(s)))
-            .collect();
-        for socket in sockets {
+    struct StunServer {
+        primary: SocketAddr,
+        aliases: HashMap<SocketAddr, SocketAddr>,
+    }
+
+    async fn stun_server(mode: ServerMode) -> StunServer {
+        // macOS only configures 127.0.0.1 by default. Give each logical
+        // endpoint its own socket and translate at the simulated NAT boundary.
+        let a1 = IpAddr::V4(Ipv4Addr::LOCALHOST);
+        let a2 = IpAddr::V4(Ipv4Addr::new(127, 0, 0, 2));
+        let first = Arc::new(UdpSocket::bind((a1, 0)).await.unwrap());
+        let second = Arc::new(UdpSocket::bind((a1, 0)).await.unwrap());
+        let primary = first.local_addr().unwrap();
+        let secondary = second.local_addr().unwrap();
+        let (p1, p2) = (primary.port(), secondary.port());
+        let mut by_addr = HashMap::from([(primary, first), (secondary, second)]);
+        let mut aliases = HashMap::new();
+        for port in [p1, p2] {
+            let socket = Arc::new(UdpSocket::bind((a1, 0)).await.unwrap());
+            let local = socket.local_addr().unwrap();
+            let logical = SocketAddr::new(a2, port);
+            aliases.insert(logical, local);
+            aliases.insert(local, logical);
+            by_addr.insert(logical, socket);
+        }
+        for (&me, socket) in &by_addr {
+            let socket = Arc::clone(socket);
             let by_addr = by_addr.clone();
             tokio::spawn(async move {
-                let me = socket.local_addr().unwrap();
                 let mut buf = [0u8; 512];
                 while let Ok((n, from)) = socket.recv_from(&mut buf).await {
                     let request = &buf[..n];
@@ -596,7 +601,7 @@ mod tests {
                 }
             });
         }
-        SocketAddr::new(a1, p1)
+        StunServer { primary, aliases }
     }
 
     fn address_attr(kind: u16, addr: SocketAddr) -> Vec<u8> {
@@ -636,6 +641,7 @@ mod tests {
         filtering: Behavior,
         sockets: parking_lot::Mutex<HashMap<String, Arc<UdpSocket>>>,
         contacted: parking_lot::Mutex<Vec<SocketAddr>>,
+        aliases: HashMap<SocketAddr, SocketAddr>,
         tx: mpsc::UnboundedSender<(Vec<u8>, SocketAddr)>,
         rx: tokio::sync::Mutex<mpsc::UnboundedReceiver<(Vec<u8>, SocketAddr)>>,
         /// Report this source for every datagram instead of the real one.
@@ -650,10 +656,17 @@ mod tests {
                 filtering,
                 sockets: parking_lot::Mutex::default(),
                 contacted: parking_lot::Mutex::default(),
+                aliases: HashMap::new(),
                 tx,
                 rx: tokio::sync::Mutex::new(rx),
                 reported_source: None,
             }
+        }
+
+        async fn probe(mut self, mode: ServerMode) -> Option<Report> {
+            let server = stun_server(mode).await;
+            self.aliases = server.aliases;
+            run(self, server.primary).await
         }
 
         async fn socket_for(&self, dst: SocketAddr) -> Arc<UdpSocket> {
@@ -698,6 +711,7 @@ mod tests {
                     .recv()
                     .await
                     .ok_or_else(|| MeowError::Other("closed".into()))?;
+                let from = self.aliases.get(&from).copied().unwrap_or(from);
                 if self.admits(from) {
                     buf[..data.len()].copy_from_slice(&data);
                     return Ok((data.len(), self.reported_source.unwrap_or(from)));
@@ -707,7 +721,8 @@ mod tests {
 
         async fn write_packet(&self, buf: &[u8], addr: &SocketAddr) -> meow_common::Result<usize> {
             self.contacted.lock().push(*addr);
-            Ok(self.socket_for(*addr).await.send_to(buf, addr).await?)
+            let local = self.aliases.get(addr).unwrap_or(addr);
+            Ok(self.socket_for(*addr).await.send_to(buf, local).await?)
         }
 
         fn local_addr(&self) -> meow_common::Result<SocketAddr> {
@@ -753,8 +768,10 @@ mod tests {
     }
 
     async fn behaviour(mapping: Behavior, filtering: Behavior) -> (Behavior, Behavior) {
-        let server = stun_server(ServerMode::Full).await;
-        let report = run(SimNat::new(mapping, filtering), server).await.unwrap();
+        let report = SimNat::new(mapping, filtering)
+            .probe(ServerMode::Full)
+            .await
+            .unwrap();
         assert!(report.mapped.is_some());
         (report.mapping, report.filtering)
     }
@@ -790,7 +807,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_relay_bound_to_one_destination_is_not_misread() {
-        let server = stun_server(ServerMode::Full).await;
+        let server = stun_server(ServerMode::Full).await.primary;
         let relay = BoundRelay {
             socket: UdpSocket::bind("127.0.0.1:0").await.unwrap(),
             remote: server,
@@ -804,10 +821,9 @@ mod tests {
 
     #[tokio::test]
     async fn a_relay_without_sources_is_not_misread() {
-        let server = stun_server(ServerMode::Full).await;
         let mut nat = SimNat::new(Ei, Ei);
         nat.reported_source = Some("0.0.0.0:0".parse().unwrap());
-        let report = run(nat, server).await.unwrap();
+        let report = nat.probe(ServerMode::Full).await.unwrap();
         assert_eq!(
             (report.mapping, report.filtering, report.note),
             (Unknown, Unknown, Some(NOTE_SOURCE_HIDDEN))
@@ -816,15 +832,16 @@ mod tests {
 
     #[tokio::test]
     async fn a_refused_change_request_leaves_filtering_unknown() {
-        let server = stun_server(ServerMode::RefusesChange).await;
-        let report = run(SimNat::new(Ei, Apd), server).await.unwrap();
+        let report = SimNat::new(Ei, Apd)
+            .probe(ServerMode::RefusesChange)
+            .await
+            .unwrap();
         assert_eq!((report.mapping, report.filtering), (Ei, Unknown));
     }
 
     #[tokio::test]
     async fn a_plain_server_is_passed_over() {
-        let server = stun_server(ServerMode::Plain).await;
-        assert_eq!(run(SimNat::new(Ei, Ei), server).await, None);
+        assert_eq!(SimNat::new(Ei, Ei).probe(ServerMode::Plain).await, None);
     }
 
     #[tokio::test]
@@ -839,8 +856,8 @@ mod tests {
     #[tokio::test]
     async fn two_plain_servers_tell_the_mapping_only() {
         let (first, second) = (
-            stun_server(ServerMode::Plain).await,
-            stun_server(ServerMode::Plain).await,
+            stun_server(ServerMode::Plain).await.primary,
+            stun_server(ServerMode::Plain).await.primary,
         );
         for (nat, expected) in [(Ei, Ei), (Apd, Behavior::Dependent)] {
             let mut relay = Relay::new(Arc::new(SimNat::new(nat, Apd)));

@@ -1,23 +1,27 @@
 import Foundation
+import MeowModels
 import Testing
 
-/// Thin smoke tests for the unified Rust `meow-ios-ffi` static library
-/// exposed via `MeowCore.xcframework`. The app target links the same
-/// library as the PacketTunnel extension, but this suite only exercises
-/// the pure-function / read-only subset — it never calls
-/// `meow_engine_start` or `meow_tun_start`, both of which belong to the
-/// extension-side coverage in `MeowIntegrationTests/EngineIntegration/`.
-///
-/// Purpose: catch C-ABI drift (symbol names, parameter types, return
-/// conventions) before any view-layer or integration test runs. Everything
-/// the engine mutates in-process — home dir, thread-local last-error, the
-/// running/stopped flag — is observed, not modified in destructive ways.
-///
-/// `.serialized` is mandatory: `meow_core_set_home_dir` writes to a process
-/// singleton and the last-error pointer is thread-local. Running these in
-/// parallel would race.
+/// Serializes C ABI checks and the logbook and traffic engine runs that
+/// share the process-wide engine and its home directory.
 @Suite("meow-core Swift bridge", .tags(.ffi), .serialized)
 struct MeowCoreBridgeTests {
+    /// AppModel points XDG_CONFIG_HOME at the staged GeoData. Restore it
+    /// before yielding to other tests that validate profiles on the main actor.
+    private func restoreAppHome() {
+        AppGroup.containerURL.path.withCString { meow_core_set_home_dir($0) }
+    }
+
+    @MainActor
+    func runEngine(in base: URL, config: URL) {
+        meow_engine_stop()
+        base.path(percentEncoded: false).withCString { meow_core_set_home_dir($0) }
+        defer { restoreAppHome() }
+        let rc = config.path(percentEncoded: false).withCString { meow_engine_start($0) }
+        #expect(rc == 0, "engine start failed: \(String(cString: meow_core_last_error()))")
+        meow_engine_stop()
+    }
+
     @Test
     func `meow_core_init is callable and idempotent`() {
         meow_core_init()
@@ -25,15 +29,19 @@ struct MeowCoreBridgeTests {
     }
 
     @Test
+    @MainActor
     func `meow_core_set_home_dir accepts UTF-8`() {
         let path = NSTemporaryDirectory() + "meow-ffi-tests-非ASCII路径"
         try? FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
         path.withCString { meow_core_set_home_dir($0) }
+        restoreAppHome()
     }
 
     @Test
+    @MainActor
     func `meow_core_set_home_dir accepts NULL`() {
         meow_core_set_home_dir(nil)
+        restoreAppHome()
     }
 
     @Test
@@ -49,9 +57,6 @@ struct MeowCoreBridgeTests {
 
     @Test
     func `meow_engine_is_running is 0 when no engine has been started`() {
-        // App-side tests never call meow_engine_start. The defensive stop
-        // guards against contamination from a future app-side suite that
-        // might boot the engine; meow_engine_stop is documented idempotent.
         meow_engine_stop()
         #expect(meow_engine_is_running() == 0)
     }

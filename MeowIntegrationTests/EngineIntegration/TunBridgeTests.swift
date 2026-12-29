@@ -158,9 +158,12 @@ private struct EngineFixture {
         let base = NSTemporaryDirectory() + "meow-tun-bridge-\(UUID().uuidString)"
         try FileManager.default.createDirectory(atPath: base, withIntermediateDirectories: true)
         let configPath = base + "/config.yaml"
+        // The SQLite stores outlive engine_stop. Keep them out of the disposable home.
         let yaml = """
         mixed-port: 57891
         external-controller: 127.0.0.1:59091
+        logbook: {enable: false}
+        traffic-ledger: {enable: false}
         dns:
           enable: true
           listen: 127.0.0.1:57954
