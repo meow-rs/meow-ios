@@ -689,3 +689,31 @@
 "metrics.exit.illegalInstruction" = "Lệnh không hợp lệ";
 "metrics.exit.lockedFile" = "Tạm ngưng khi đang khóa tệp";
 "metrics.exit.taskAssertionTimeout" = "Hết thời gian tác vụ nền";
+
+// HTTP
+"utility.nav.requests" = "Yêu cầu";
+"http.detail" = "Chi tiết yêu cầu";
+"http.method" = "Phương thức";
+"http.modules" = "Mô-đun";
+"http.host" = "Lọc theo tên miền (tùy chọn)";
+"http.host.error" = "Nhập một tên miền như api.example.org, không dùng ký tự đại diện.";
+"http.start" = "Bắt đầu ghi";
+"http.stop" = "Dừng ghi";
+"http.capture" = "Ghi HTTP";
+"http.capture.location" = "Xem các yêu cầu đã ghi trong Tiện ích → Yêu cầu.";
+"connections.clearClosed" = "Xóa yêu cầu đã đóng";
+"connections.closedAt %@" = "Đã đóng %@";
+"http.clear" = "Xóa";
+"http.capture.hint" = "HTTP qua proxy và HTTPS qua MITM. Tối đa 3 phút hoặc 100 yêu cầu, không lưu phần thân.";
+"http.capture.error" = "Không cập nhật được bản ghi.";
+"http.save" = "Lưu";
+"http.mitm.hint" = "Áp dụng cho mọi cấu hình trên thiết bị. Mô-đun đang bật có thể thay đổi tên miền MITM.";
+"http.hosts" = "Mỗi dòng một tên miền";
+"http.hosts.error" = "Nhập tên miền như api.example.org hoặc *.example.org.";
+"http.generate" = "Tạo chứng chỉ CA";
+"http.export" = "Chia sẻ chứng chỉ CA";
+"http.trust" = "Cài đặt chứng chỉ rồi bật tin cậy trong Cài đặt › Cài đặt chung › Giới thiệu › Cài đặt tin cậy chứng nhận.";
+"http.url" = "URL mô-đun";
+"http.url.error" = "Nhập URL HTTP hoặc HTTPS mới.";
+"http.modules.hint" = "Quy tắc áp dụng cho mọi cấu hình. Tên miền và việc sửa tiêu đề cần MITM. Tập lệnh bị tắt.";
+"http.settings.error" = "Không áp dụng được cài đặt. Kiểm tra chứng chỉ và URL mô-đun.";

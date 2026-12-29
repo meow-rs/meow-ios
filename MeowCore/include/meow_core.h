@@ -123,6 +123,23 @@ int meow_engine_is_running(void);
 int meow_engine_reload(const char *config_path);
 
 /**
+ * Apply and persist device-local HTTP settings only on a successful reload.
+ *
+ * # Safety
+ * Both arguments must point to NUL-terminated UTF-8 strings.
+ */
+int meow_engine_apply_http_settings(const char *config_path, const char *json);
+
+/**
+ * Return only the public PEM certificate, generating a local identity if
+ * missing. Free with `meow_string_free`. NULL indicates failure.
+ *
+ * # Safety
+ * `path` must point to a NUL-terminated UTF-8 private identity file path.
+ */
+char *meow_mitm_certificate(const char *path);
+
+/**
  * Validate a Clash YAML config. Returns 0 on success, -1 on error.
  *
  * # Safety
@@ -271,11 +288,11 @@ char *meow_probe_proxy(int64_t id, const char *proxy, const char *kind, const ch
 void meow_cancel_proxy_probe(int64_t id);
 
 /**
- * Free a string returned by `meow_probe_proxy`, `meow_lookup_ip`,
+ * Free a string returned by `meow_mitm_certificate`, `meow_probe_proxy`, `meow_lookup_ip`,
  * `meow_logbook_read` or `meow_traffic_read`. NULL is a no-op.
  *
  * # Safety
- * `s` must be NULL or a pointer from `meow_probe_proxy`, `meow_lookup_ip`,
+ * `s` must be NULL or a pointer from `meow_mitm_certificate`, `meow_probe_proxy`, `meow_lookup_ip`,
  * `meow_logbook_read` or `meow_traffic_read`, freed only once.
  */
 void meow_string_free(char *s);

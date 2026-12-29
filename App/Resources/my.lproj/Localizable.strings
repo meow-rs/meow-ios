@@ -688,3 +688,31 @@
 "metrics.exit.illegalInstruction" = "မမှန်ကန်သော ညွှန်ကြားချက်";
 "metrics.exit.lockedFile" = "ဖိုင် လော့ခ်ချထားစဉ် ဆိုင်းငံ့ခံရခြင်း";
 "metrics.exit.taskAssertionTimeout" = "နောက်ခံ လုပ်ငန်း အချိန်ကုန်";
+
+// HTTP
+"utility.nav.requests" = "တောင်းဆိုမှုများ";
+"http.detail" = "တောင်းဆိုမှု အသေးစိတ်";
+"http.method" = "နည်းလမ်း";
+"http.modules" = "မော်ဂျူးများ";
+"http.host" = "ဒိုမိန်းဖြင့် စစ်ထုတ်ရန် (ရွေးချယ်နိုင်သည်)";
+"http.host.error" = "သင်္ကေတမပါသော ဒိုမိန်းတစ်ခုကို ထည့်ပါ။ ဥပမာ api.example.org";
+"http.start" = "စတင်မှတ်တမ်းတင်ရန်";
+"http.stop" = "မှတ်တမ်းတင်ခြင်း ရပ်ရန်";
+"http.capture" = "HTTP ဖမ်းယူမှု";
+"http.capture.location" = "ဖမ်းယူထားသော တောင်းဆိုမှုများကို ကိရိယာများ → တောင်းဆိုမှုများတွင် ကြည့်ပါ။";
+"connections.clearClosed" = "ပိတ်ပြီးသည်များ ရှင်းရန်";
+"connections.closedAt %@" = "ပိတ်ပြီး %@";
+"http.clear" = "ရှင်းရန်";
+"http.capture.hint" = "ပရောက်စီမှ HTTP နှင့် MITM မှ HTTPS ကို ၃ မိနစ် သို့မဟုတ် တောင်းဆိုမှု ၁၀၀ အထိ မှတ်တမ်းတင်သည်။ စာကိုယ်ကို မသိမ်းပါ။";
+"http.capture.error" = "မှတ်တမ်းကို မွမ်းမံ၍ မရပါ။";
+"http.save" = "သိမ်းရန်";
+"http.mitm.hint" = "ဤစက်ပေါ်ရှိ ပရိုဖိုင်အားလုံးနှင့် သက်ဆိုင်သည်။ ဖွင့်ထားသည့် မော်ဂျူးများက MITM ဒိုမိန်းများကို ပြောင်းနိုင်သည်။";
+"http.hosts" = "တစ်ကြောင်းလျှင် ဒိုမိန်းတစ်ခု";
+"http.hosts.error" = "api.example.org သို့မဟုတ် *.example.org ကဲ့သို့ ဒိုမိန်းတစ်ခု ထည့်ပါ။";
+"http.generate" = "CA လက်မှတ် ဖန်တီးရန်";
+"http.export" = "CA လက်မှတ် မျှဝေရန်";
+"http.trust" = "လက်မှတ်ကို ထည့်သွင်းပြီး Settings › General › About › Certificate Trust Settings တွင် ယုံကြည်မှုကို ဖွင့်ပါ။";
+"http.url" = "မော်ဂျူး URL";
+"http.url.error" = "HTTP သို့မဟုတ် HTTPS URL အသစ် ထည့်ပါ။";
+"http.modules.hint" = "စည်းမျဉ်းများသည် ပရိုဖိုင်အားလုံးနှင့် သက်ဆိုင်သည်။ ဒိုမိန်းနှင့် ခေါင်းစီးပြင်ရန် MITM လိုသည်။ စခရစ်များ မလည်ပတ်ပါ။";
+"http.settings.error" = "ဆက်တင်များ သတ်မှတ်၍ မရပါ။ လက်မှတ်နှင့် မော်ဂျူး URL များကို စစ်ပါ။";

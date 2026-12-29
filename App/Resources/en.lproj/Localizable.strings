@@ -678,3 +678,31 @@
 "metrics.exit.illegalInstruction" = "Illegal Instruction";
 "metrics.exit.lockedFile" = "Suspended with Locked File";
 "metrics.exit.taskAssertionTimeout" = "Background Task Timeout";
+
+// HTTP
+"utility.nav.requests" = "Requests";
+"http.detail" = "Request Details";
+"http.method" = "Method";
+"http.modules" = "Modules";
+"http.host" = "Filter by host (optional)";
+"http.host.error" = "Enter one host, such as api.example.org, without wildcards.";
+"http.start" = "Start Capture";
+"http.stop" = "Stop Capture";
+"http.capture" = "HTTP Capture";
+"http.capture.location" = "View captured requests in Utility → Requests.";
+"connections.clearClosed" = "Clear Closed";
+"connections.closedAt %@" = "Closed %@";
+"http.clear" = "Clear";
+"http.capture.hint" = "Proxied HTTP and MITM HTTPS. Up to 3 minutes or 100 requests, without bodies.";
+"http.capture.error" = "Couldn’t update the capture.";
+"http.save" = "Save";
+"http.mitm.hint" = "For all profiles on this device. Enabled modules can change which hosts use MITM.";
+"http.hosts" = "Hosts, one per line";
+"http.hosts.error" = "Enter a hostname such as api.example.org or *.example.org.";
+"http.generate" = "Generate CA Certificate";
+"http.export" = "Share CA Certificate";
+"http.trust" = "Install the certificate on this device, then enable trust in Settings › General › About › Certificate Trust Settings.";
+"http.url" = "Module URL";
+"http.url.error" = "Enter a new HTTP or HTTPS URL.";
+"http.modules.hint" = "Rules apply to all profiles. Hostnames and header rewrites require MITM. Scripts are inactive.";
+"http.settings.error" = "Couldn’t apply settings. Check the certificate and module URLs.";

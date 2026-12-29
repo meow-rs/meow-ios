@@ -14,6 +14,32 @@ extension MeowAPI {
         #endif
     }
 
+    #if targetEnvironment(simulator)
+        static func mockCapture(_ command: CaptureCommand, current: HTTPCapture?) -> HTTPCapture? {
+            switch command {
+            case .current: return current
+            case let .start(host):
+                let server = host.isEmpty ? "github.com" : host
+                let assets = host.isEmpty ? "apple.com" : host
+                let now = Int64(Date.now.timeIntervalSince1970 * 1000)
+                let entries: [HTTPCapture.Entry] = [
+                    .init(index: 0, timeMs: now - 2000, method: "GET", url: "https://\(server)/explore",
+                          status: 200, elapsedMs: 92, complete: true),
+                    .init(index: 1, timeMs: now - 1000, method: "POST", url: "https://\(server)/notifications",
+                          status: 204, elapsedMs: 38, complete: true),
+                    .init(index: 2, timeMs: now, method: "GET", url: "https://\(assets)/images/cover.webp",
+                          status: 304, elapsedMs: 21, complete: true),
+                ]
+                return HTTPCapture(id: UUID(), options: .init(host: host), entries: entries)
+            case .stop:
+                var stopped = current
+                stopped?.stopped = "manual"
+                return stopped
+            case .clear: return nil
+            }
+        }
+    #endif
+
     static func mockProxies() -> ProxiesResponse {
         let history: [Proxy.History] = [.init(delay: 82), .init(delay: 76)]
         let singaporeHistory: [Proxy.History] = [.init(delay: 138), .init(delay: 121)]
@@ -78,6 +104,8 @@ extension MeowAPI {
         return Dictionary(uniqueKeysWithValues: members.map { ($0, mockDelay(for: $0)) })
     }
 
+    private static let mockStart = Date.now.addingTimeInterval(-68)
+
     static func mockConnections() -> ConnectionsResponse {
         .init(
             downloadTotal: 3_842_146_304,
@@ -95,7 +123,7 @@ extension MeowAPI {
                     ),
                     upload: 42496,
                     download: 384_000,
-                    start: "2026-06-28T09:41:00Z",
+                    start: mockStart.ISO8601Format(),
                     chains: ["Tokyo 01", "Proxy"],
                     rule: "DOMAIN-SUFFIX",
                     rulePayload: "gstatic.com",
@@ -112,7 +140,7 @@ extension MeowAPI {
                     ),
                     upload: 18944,
                     download: 96512,
-                    start: "2026-06-28T09:41:07Z",
+                    start: mockStart.addingTimeInterval(7).ISO8601Format(),
                     chains: ["Auto", "Proxy"],
                     // mockRules()[1]: the detail page shows "Rule #2".
                     rule: "DOMAIN-SUFFIX",
@@ -138,7 +166,7 @@ extension MeowAPI {
             ),
             upload: 3072,
             download: 15360,
-            start: "2026-06-28T09:41:12Z",
+            start: mockStart.addingTimeInterval(12).ISO8601Format(),
             chains: ["DIRECT"],
             rule: "DOMAIN-SUFFIX",
             rulePayload: "apple.com",

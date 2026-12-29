@@ -16,13 +16,15 @@
 
 // keep in sync with MeowShared/Sources/MeowIPC/DiagnosticsIPC.swift,
 // MeowShared/Sources/MeowIPC/ProxyControlIPC.swift and
-// MeowShared/Sources/MeowIPC/ProxyProbeIPC.swift tag values
+// MeowShared/Sources/MeowIPC/ProxyProbeIPC.swift tag values and
+// App/Sources/Views/HTTPSettings.swift for the HTTP settings request.
 static const uint8_t kDiagTagCanned     = 0x01;
 static const uint8_t kDiagTagUser       = 0x02;
 static const uint8_t kDiagTagMemory     = 0x03;
 static const uint8_t kProxyTagSelect    = 0x04;
 static const uint8_t kProxyTagProbe     = 0x05;
 static const uint8_t kProxyTagCancel    = 0x06;
+static const uint8_t kHTTPSettings      = 0x07;
 
 static os_log_t gLog;
 
@@ -202,6 +204,26 @@ static os_log_t gLog;
             NSData *data = [NSJSONSerialization dataWithJSONObject:response options:0 error:nil]
                            ?: [NSData data];
             if (completionHandler) completionHandler(data);
+        });
+        return;
+    }
+
+    // Apply the candidate to the running config. A failed download or
+    // invalid module keeps both the old settings and the live tunnel.
+    if (messageData.length >= 2 &&
+        ((const uint8_t *)messageData.bytes)[0] == kHTTPSettings) {
+        NSData *body = [messageData subdataWithRange:NSMakeRange(1, messageData.length - 1)];
+        NSString *json = [[NSString alloc] initWithData:body encoding:NSUTF8StringEncoding];
+        // Rust prepares downloads without touching MWTunnelEngine, then
+        // verifies the engine generation and profile before committing.
+        // Keep the lifecycle queue available for stop during a download.
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            BOOL applied = json &&
+                meow_engine_apply_http_settings([MWAppGroup effectiveConfigURL].path.UTF8String,
+                                                json.UTF8String) == 0;
+            if (applied) [MWDarwinBridge post:MWNotificationReloaded];
+            uint8_t result = applied ? 1 : 0;
+            if (completionHandler) completionHandler([NSData dataWithBytes:&result length:1]);
         });
         return;
     }

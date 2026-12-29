@@ -3,137 +3,115 @@ import SwiftUI
 
 struct ConnectionsView: View {
     @Environment(MeowAPI.self) private var api
-    @State private var connections: [Connection] = []
-    @State private var query: String = ""
+    @Environment(RequestHistory.self) private var history
+    @Environment(VpnManager.self) private var vpn
+    @Environment(\.scenePhase) private var scene
+    @State private var selected: RequestRow?
+    @State private var query = ""
     @State private var errorMessage: String?
-    @State private var detailTarget: ConnectionDetailTarget?
+    @State private var confirmClose = false
+    @State private var confirmClear = false
 
     var body: some View {
-        List {
-            ForEach(filtered) { conn in
-                row(for: conn)
+        let filter = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let visible = history.rows.filter { $0.matches(filter) }
+        List(visible) { row in
+            Button { selected = row } label: {
+                RequestLabel(row: row, until: row.lastSeen ?? history.sampledAt)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("connections.row.\(row.id.identifierSlug)")
         }
         .listStyle(.plain)
         .overlay {
-            if connections.isEmpty {
+            if history.rows.isEmpty {
                 ContentUnavailableView(
                     "connections.empty.title",
-                    systemImage: "link",
+                    systemImage: "arrow.left.arrow.right",
                     description: Text("connections.empty.description"),
                 )
                 .accessibilityIdentifier("connections.emptyState")
-            } else if filtered.isEmpty {
+            } else if visible.isEmpty {
                 ContentUnavailableView.search(text: query)
                     .accessibilityIdentifier("connections.emptySearch")
             }
         }
         .safeAreaInset(edge: .top) {
             if let errorMessage {
-                errorBanner(errorMessage)
+                ErrorBanner(
+                    message: errorMessage,
+                    accessibilityLabel: Text("a11y.connections.errorBanner \(errorMessage)"),
+                    identifier: "connections.errorBanner",
+                )
             }
         }
-        .searchable(text: $query)
-        .navigationTitle(Text(
-            "connections.nav.titleFormat \(connections.count)",
-            comment: "Connections screen navigation title; %lld = current count",
-        ))
-        .toolbar {
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
+        .navigationTitle("utility.nav.requests")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { actions }
+        .confirmationDialog("connections.toolbar.closeAll", isPresented: $confirmClose) {
+            Button("connections.toolbar.closeAll", role: .destructive) {
+                Task {
+                    do {
+                        try await api.closeAllConnections()
+                        history.close()
+                    } catch {
+                        errorMessage = error.localizedDescription
+                    }
+                }
+            }
+        }
+        .confirmationDialog("connections.clearClosed", isPresented: $confirmClear) {
+            Button("connections.clearClosed", role: .destructive) { history.clearClosed() }
+        }
+        .navigationDestination(item: $selected) { row in
+            if let connection = row.connection {
+                ConnectionDetailView(model: ConnectionDetailModel(
+                    connection: connection, lastSeen: row.lastSeen, api: api, history: history,
+                ))
+            } else if let entry = row.entries.first, let session = row.session {
+                HTTPEntryDetail(session: session, index: entry.index)
+            }
+        }
+        .observeCapture()
+        .task(id: scene == .active && vpn.stage == .connected) {
+            guard scene == .active, vpn.stage == .connected else { return }
+            await poll()
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var actions: some ToolbarContent {
+        let hasClosed = history.rows.contains { $0.lastSeen != nil }
+        if !history.active.isEmpty || hasClosed {
             ToolbarItem(placement: .primaryAction) {
-                Button("connections.toolbar.closeAll") {
-                    Task { try? await api.closeAllConnections() }
-                }
-                .accessibilityIdentifier("connections.toolbar.closeAll")
-            }
-        }
-        .navigationDestination(item: $detailTarget) { target in
-            ConnectionDetailView(model: ConnectionDetailModel(connection: target.connection, api: api))
-        }
-        .task { await poll() }
-    }
-
-    /// Tapping a row opens its detail page, where it can also be closed.
-    private func row(for conn: Connection) -> some View {
-        let slug = conn.id.identifierSlug
-        let host = Self.title(for: conn)
-        let port = conn.metadata?.destinationPort ?? ""
-        let network = conn.metadata?.network.uppercased() ?? "TCP"
-        let address = port.isEmpty ? host : "\(host):\(port)"
-        let up = ByteCountFormatter.string(fromByteCount: conn.upload, countStyle: .binary)
-        let down = ByteCountFormatter.string(fromByteCount: conn.download, countStyle: .binary)
-        let chain = conn.chains.reversed().joined(separator: " › ")
-        return Button {
-            detailTarget = ConnectionDetailTarget(connection: conn)
-        } label: {
-            GlassCard {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(address)
-                            .font(.headline)
-                            .lineLimit(1)
-                            .accessibilityIdentifier("connections.row.\(slug).host")
-                        Spacer()
-                        Text(network)
-                            .font(.caption.monospaced())
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(.secondary.opacity(0.15), in: .capsule)
+                Menu {
+                    if !history.active.isEmpty {
+                        Button("connections.toolbar.closeAll", systemImage: "xmark.circle", role: .destructive) {
+                            confirmClose = true
+                        }
+                        .accessibilityIdentifier("connections.toolbar.closeAll")
                     }
-                    HStack(spacing: 10) {
-                        Label(up, systemImage: "arrow.up")
-                            .accessibilityLabel(Text("a11y.connections.row.upload \(up)"))
-                        Label(down, systemImage: "arrow.down")
-                            .accessibilityLabel(Text("a11y.connections.row.download \(down)"))
-                        Spacer()
-                        Text(chain)
-                            .font(.caption.monospaced())
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .accessibilityIdentifier("connections.row.\(slug).chain")
+                    if hasClosed {
+                        Button("connections.clearClosed", systemImage: "trash") { confirmClear = true }
+                            .accessibilityIdentifier("connections.clearClosed")
                     }
-                    Text("\(conn.rule) · \(conn.rulePayload)")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("connections.row.\(slug).rule")
+                } label: {
+                    Label("connectionDetail.more", systemImage: "ellipsis.circle")
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(Text("a11y.connections.row.label \(address) \(network) \(up) \(down) \(chain)"))
+                .accessibilityIdentifier("connections.menu")
             }
-        }
-        .buttonStyle(.plain)
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
-        .accessibilityIdentifier("connections.row.\(slug)")
-    }
-
-    /// Row title: sniffed host, else destination IP (direct-IP connections
-    /// have an empty `host`), else the rule label.
-    private static func title(for conn: Connection) -> String {
-        conn.metadata.flatMap { $0.host.isEmpty ? $0.destinationIP : $0.host } ?? conn.rule
-    }
-
-    private func errorBanner(_ message: String) -> some View {
-        ErrorBanner(
-            message: message,
-            accessibilityLabel: Text("a11y.connections.errorBanner \(message)"),
-            identifier: "connections.errorBanner",
-        )
-    }
-
-    private var filtered: [Connection] {
-        guard !query.isEmpty else { return connections }
-        return connections.filter { conn in
-            Self.title(for: conn).localizedCaseInsensitiveContains(query)
         }
     }
 
     private func poll() async {
         while !Task.isCancelled {
             do {
-                let resp = try await api.getConnections()
-                connections = resp.connections ?? []
+                try await history.refresh(api: api)
                 errorMessage = nil
             } catch {
+                guard !Task.isCancelled else { return }
                 errorMessage = error.localizedDescription
             }
             try? await Task.sleep(for: .seconds(1))
@@ -141,16 +119,121 @@ struct ConnectionsView: View {
     }
 }
 
-/// Keyed by the connection's id, so a poll that refreshes the list's copy
-/// does not count as a different page.
-private struct ConnectionDetailTarget: Hashable {
-    let connection: Connection
+private struct RequestLabel: View {
+    let row: RequestRow
+    let until: Date
 
-    static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.connection.id == rhs.connection.id
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack {
+                Text(row.address)
+                    .font(.body.weight(.medium))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer(minLength: 8)
+                if let lastSeen = row.lastSeen {
+                    let time = lastSeen.formatted(date: .omitted, time: .standard)
+                    Text("connections.closedAt \(time)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("connectionDetail.active").font(.caption).foregroundStyle(AppTheme.connected)
+                }
+            }
+            if let entry = row.entries.first {
+                HTTPEntryLabel(entry: entry)
+            }
+            if let connection = row.connection {
+                traffic(connection)
+            }
+        }
+        .padding(.vertical, 5)
+        .accessibilityElement(children: .combine)
     }
 
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(connection.id)
+    private func traffic(_ connection: Connection) -> some View {
+        let up = ByteCountFormatter.string(fromByteCount: connection.upload, countStyle: .binary)
+        let down = ByteCountFormatter.string(fromByteCount: connection.download, countStyle: .binary)
+        let route = [connection.metadata?.process ?? "", connection.chains.reversed().joined(separator: " → ")]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
+        return VStack(alignment: .leading, spacing: 4) {
+            if !route.isEmpty {
+                Text(route).lineLimit(1)
+            }
+            HStack(spacing: 12) {
+                Text("↑ \(up)").accessibilityLabel(Text("a11y.connections.row.upload \(up)"))
+                Text("↓ \(down)").accessibilityLabel(Text("a11y.connections.row.download \(down)"))
+                if row.started != .distantPast {
+                    let elapsed = until.timeIntervalSince(row.started)
+                    Text(Duration.seconds(max(0, elapsed.rounded(.down))), format: .units(
+                        allowed: [.days, .hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 2,
+                    ))
+                }
+                Spacer()
+                Text(connection.metadata?.network.uppercased() ?? "")
+            }
+            .font(.caption.monospacedDigit())
+        }
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+    }
+}
+
+struct HTTPEntryLabel: View {
+    let entry: HTTPCapture.Entry
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(entry.method).fontWeight(.semibold)
+            Text(entry.path).lineLimit(1).truncationMode(.middle).privacySensitive()
+            Spacer(minLength: 0)
+            if let status = entry.status {
+                Text(verbatim: String(status))
+                    .foregroundStyle(status >= 400 ? Color.red : AppTheme.connected)
+            }
+            Text(verbatim: "\(entry.elapsedMs) ms").foregroundStyle(.secondary)
+        }
+        .font(.subheadline.monospacedDigit())
+    }
+}
+
+struct HTTPEntryDetail: View {
+    let session: UUID
+    let index: Int
+    @Environment(RequestHistory.self) private var history
+
+    var body: some View {
+        Group {
+            if let capture = history.capture, capture.id == session,
+               let entry = capture.entries.first(where: { $0.index == index })
+            {
+                details(entry)
+            } else {
+                ContentUnavailableView("connections.empty.title", systemImage: "arrow.left.arrow.right")
+            }
+        }
+        .observeCapture()
+        .navigationTitle("http.detail")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func details(_ entry: HTTPCapture.Entry) -> some View {
+        let pending = !entry.complete && history.running
+        return List {
+            Section {
+                Text(entry.displayURL)
+                    .textSelection(.enabled)
+                    .privacySensitive()
+                    .accessibilityIdentifier("http.detail.url")
+            }
+            Section {
+                LabeledContent("http.method", value: entry.method)
+                LabeledContent("connectionDetail.status", value: entry.status.map(String.init) ?? (pending ? "…" : "—"))
+                LabeledContent("connectionDetail.duration", value: "\(entry.elapsedMs) ms")
+                LabeledContent("connectionDetail.date") {
+                    Text(entry.date, format: .dateTime.month().day().hour().minute().second())
+                }
+            }
+        }
     }
 }

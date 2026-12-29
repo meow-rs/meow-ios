@@ -63,6 +63,7 @@ maxminddb = { version = "0.31", features = ["mmap"] }
 # meow-rs moves to a sysinfo release that no longer needs the constant.
 libc = "0.2"
 anyhow = "1"
+tempfile = "3"
 
 # Subscription parsing (v2rayN URI list → Clash YAML)
 base64 = "0.22"
@@ -340,11 +341,13 @@ meow-common = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1", fea
 # shadowsocks-crypto ^0.8 (the pinned merge commit was on 0.7), so the AEAD
 # stack moved again; re-test Shadowsocks throughput and all three cipher
 # families on device after touching this.
-meow-config = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1", features = ["boring-tls", "anytls"] }
+# http-capture includes surge-module-core (rules, hostnames and header
+# rewrites). Don't link the JavaScript runtime into the packet tunnel.
+meow-config = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1", features = ["boring-tls", "anytls", "http-capture"] }
 meow-dns = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1" }
 meow-tunnel = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1" }
-meow-listener = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1", default-features = false, features = ["listener-mixed"] }
-meow-api = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1" }
+meow-listener = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1", default-features = false, features = ["listener-mixed", "http-capture"] }
+meow-api = { git = "https://github.com/meow-rs/meow-rs", tag = "v0.34.1", features = ["http-capture"] }
 # `default-features = false` leaves out one feature, `public-suffix`. The
 # protocol features all still arrive through meow-config's defaults, which
 # forward the same list (`cargo tree -e features -i meow-proxy`).
@@ -372,11 +375,6 @@ oslog = { version = "0.2", default-features = false, features = ["logger"] }
 cbindgen = "0.29"
 
 [dev-dependencies]
-# `xdg_home_dir_tests` probes the env-var wire-up via meow-config's GeoIP
-# load path, and also opens the fixture MMDB directly (with `maxminddb`,
-# now a regular dependency for `ip_info`) to prove the env-derived path
-# resolves correctly.
-tempfile = "3"
 # traffic.rs's tests write the ledger with `traffic_ledger::add`, which
 # takes meow-common's `SmolStr` (already in the graph through it).
 smol_str = "0.3"

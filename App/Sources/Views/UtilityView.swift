@@ -1,7 +1,7 @@
 import SwiftUI
 
 private enum UtilityDestination: String, Identifiable {
-    case traffic, statistics, logs, dns, pawPrint
+    case traffic, statistics, logs, dns, pawPrint, requests
 
     var id: String {
         rawValue
@@ -16,6 +16,14 @@ struct UtilityView: View {
         ScrollView {
             GlassCard {
                 VStack(spacing: 0) {
+                    NavRow(
+                        title: "utility.nav.requests",
+                        systemImage: "arrow.left.arrow.right.circle",
+                        identifier: "utility.nav.requests",
+                    ) { destination = .requests }
+
+                    Divider().padding(.leading, 42)
+
                     NavRow(
                         title: "utility.nav.traffic",
                         systemImage: "chart.bar.fill",
@@ -72,6 +80,8 @@ struct UtilityView: View {
                 LogsView()
             case .dns:
                 DnsView()
+            case .requests:
+                ConnectionsView()
             case .pawPrint:
                 LogbookView(model: LogbookModel())
             }
@@ -91,6 +101,7 @@ struct UtilityView: View {
         case "statistics": return .statistics
         case "logs": return .logs
         case "dns": return .dns
+        case "requests": return .requests
         case "pawPrint": return .pawPrint
         default: return nil
         }
